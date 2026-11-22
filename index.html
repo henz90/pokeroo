@@ -140,6 +140,15 @@ h3{margin:18px 0 6px;font-size:22px}
 table.hs td{padding:6px 4px}
 table.hs tr.on td{background:var(--accent);color:#222;font-weight:700}
 .hsname{font-family:monospace;font-weight:800;letter-spacing:2px}
+.btag{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:3px 8px;border-radius:999px;margin-left:6px;vertical-align:middle;color:#fff;white-space:nowrap}
+.bt-persist{background:#b8860b}
+.bt-once{background:#2d6fb3}
+.bt-round{background:#2e8b57}
+.item{padding-left:12px;border-left:4px solid transparent}
+.bd-persist{border-left-color:#b8860b}
+.bd-once{border-left-color:#2d6fb3}
+.bd-round{border-left-color:#2e8b57}
+.legend{font-size:13px;color:var(--muted);margin:8px 0;line-height:2}
 .pilegrid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
 .pilegrid .mini{width:52px;height:72px}
 .pilegrid .mini .mr{font-size:20px}
@@ -179,6 +188,45 @@ td{padding:5px 2px;border-bottom:1px solid var(--line)}
 .modal{background:var(--panel);border:3px solid #8b5a2b;box-shadow:inset 0 0 0 2px #e8c35a55,0 10px 40px #000a;border-radius:16px;padding:20px;width:min(640px,100%);max-height:90vh;overflow:auto;box-shadow:0 10px 40px #000a}
 .pop{position:fixed;transform:translate(-50%,0);font-weight:900;font-size:24px;color:#ffd24a;text-shadow:0 2px 6px #000;pointer-events:none;z-index:70;animation:popup 1.3s ease-out forwards;white-space:nowrap}
 @keyframes popup{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(-50%,-8px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+.grp{display:flex;align-items:baseline;gap:8px;margin:18px 0 4px;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.grp small{font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);font-size:12px}
+.gdot{width:8px;height:8px;border-radius:50%;align-self:center}
+.g-persist .gdot,.g-persist{color:#d9a441}
+.g-persist .gdot{background:#d9a441}
+.g-once .gdot,.g-once{color:#6fa8e0}
+.g-once .gdot{background:#6fa8e0}
+.g-round .gdot,.g-round{color:#6cc08b}
+.g-round .gdot{background:#6cc08b}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);border-left:none;padding-left:0}
+.iname{grid-column:1;grid-row:1;font-size:clamp(16px,4.2vw,19px);font-weight:700}
+.idesc{grid-column:1;grid-row:2;font-size:clamp(13px,3.4vw,15px);color:var(--muted)}
+.icost{grid-column:2;grid-row:1;justify-self:end;color:var(--accent);font-weight:800;font-size:clamp(14px,3.8vw,17px)}
+.ictl{grid-column:2;grid-row:2;justify-self:end}
+.ictl .btn{padding:8px 14px;font-size:14px}
+.grpbox{border:1px solid;border-radius:12px;margin:14px 0;overflow:hidden}
+.grphead{width:100%;display:flex;align-items:baseline;gap:8px;background:transparent;border:0;color:inherit;padding:10px 12px;font-family:inherit;cursor:pointer;text-align:left;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.grphead small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted);font-size:12px}
+.grpbody{padding:0 12px 4px}
+.chev{width:12px;display:inline-block}
+.g-persist{border-color:#d9a441;color:#d9a441}
+.g-once{border-color:#6fa8e0;color:#6fa8e0}
+.g-round{border-color:#6cc08b;color:#6cc08b}
+.item{grid-template-columns:44px minmax(0,1fr) auto;column-gap:10px}
+.ico{grid-column:1;grid-row:1 / span 2;font-size:26px;text-align:center;line-height:1}
+.iname{grid-column:2;grid-row:1}
+.icost{grid-column:3;grid-row:1}
+.idesc{grid-column:2;grid-row:2}
+.ictl{grid-column:3;grid-row:2}
+.xbtn{background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:0 0 0 6px}
+
+/* Accessibility and polish */
+:root{--muted:#c4e2cf;--r-sm:8px;--r-md:12px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn,.tokbtn,.counter,.pile,.seg button,.menuList button,.iconbtn,.card{min-height:44px}
+.btn:focus-visible,.tokbtn:focus-visible,.counter:focus-visible{outline-color:#fff}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
 </style>
 </head>
 <body>
@@ -226,14 +274,25 @@ const HAND_EX = {
   10:[[8,0],[8,1]],
   5:[[14,0],[13,1],[7,2],[4,3],[2,0]]
 };
+const ESC = {pocket: 50, level: 10};
+const UPG = {triple: 'double', quad: 'triple'};   // upgrades replace the tier below
+// Badge types: persist = carries over until used or ended; once = once per round; round = each round, resets each shop
+const BADGE = {pocket:'persist', level:'persist', double:'persist', triple:'persist', quad:'persist',
+  insurance:'once', fresh:'once', mulligan:'once', card:'round', discard:'round', hand:'round', starter:'round'};
+const BADGE_LABEL = {persist:'Persistent', once:'Once per round', round:'Each round'};   // bonuses whose price rises with each copy owned
 const ITEMS = [
   {key:'card',    name:'Extra Card',    cost:10,  desc:'+1 card in hand each round', tip:'Hand limit +1 each round. Your 9th card shows in slot 5 of row one. Resets each shop.'},
   {key:'discard', name:'Extra Discard', cost:25,  desc:'+1 discard each round', tip:'Start each round with 4 discards instead of 3. Resets each shop.'},
+  {key:'level', name:'Compound Interest', cost:10, desc:'Adds 1 × round number each round', tip:'Each copy adds 1 × the round number to your score at the start of every round. Copies stack, and each one costs 10 more than the last. Kept between shops.'},
   {key:'pocket',  name:'Pocket Change', cost:50,  desc:'+25 pts at round start', tip:'+25 pts at the start of each round for each one owned. Kept between shops. Each purchase costs 50 points more than the last.'},
   {key:'hand',    name:'Extra Hand',    cost:50,  desc:'+1 Hand each round', tip:'Start each round with 4 Hands instead of 3. Resets each shop.'},
+  {key:'mulligan', name:'Mulligan', cost:40, desc:'Once per round: restart the round', tip:'Once per round, shuffle the deck, throw out the round so far, and deal a new hand. A banked Joker stays banked. Resets each shop.'},
   {key:'fresh',   name:'Fresh Start',   cost:40,  desc:'Once per round: new hand', tip:'Once per round, discard your whole hand and draw a new one. Resets each shop.'},
   {key:'insurance', name:'Joker Insurance', cost:60, desc:'Once per round: keep banked Joker', tip:'Once per round, if a second Joker is drawn while one is banked, the banked Joker is kept and the new one is lost. Resets each shop.'},
   {key:'double',  name:'Double Down',  cost:75, desc:'Double one played hand', tip:'Toggle it on before playing to double that hand. It is used up when a hand is played with it on. Kept between shops.'},
+  {key:'triple', name:'Triple Down', cost:100, desc:'Triple one played hand (upgrades Double Down)', tip:'Upgrades Double Down and replaces it. Toggle it on before playing to triple that hand. It is used up when a hand is played with it on. Kept between shops.'},
+  {key:'quad', name:'Quad Down', cost:150, desc:'Quadruple one played hand. Buy again to stack.', tip:'Upgrades Triple Down. Buy it again to stack more copies; each copy is used up after one hand.'},
+  {key:'starter', name:'My First Joker', cost:60, desc:'Start each round with a Joker', tip:'Each round starts with a Joker already banked, if you have none. Resets each shop.'},
 ];
 
 // ---------- Cards ----------
@@ -420,21 +479,25 @@ function startRound(){
   const has = k => S.owned.includes(k);
   const count = k => S.owned.filter(x => x === k).length;
   // Everything returns to the deck each round; a banked Joker stays banked
+  const starterBanked = has('starter') && !S.banked;
+  if (starterBanked) S.banked = ALL.find(c => c.joker);
   S.deck = shuffle(ALL.filter(c => c !== S.banked));
   S.hand = [];
   S.discard = [];
   S.plays = has('hand') ? 4 : 3;
   S.discards = has('discard') ? 4 : 3;
   S.limit = has('card') ? 9 : 8;
-  S.score = 25 * count('pocket');
+  S.score = 25 * count('pocket') + count('level') * S.round;
   S.stats.totalPts += S.score;
   S.doubleOn = false;
+  S.usedDown = null;
   S.used = [];
   S.selected = [];
   S.useJoker = false;
   S.phase = 'play';
   S.msg = `Round ${S.round}: reach ${targetFor(S.round)} points.`;
   drawTo(S.limit, true);
+  if (starterBanked) setFlash('My First Joker: a Joker is banked for you.', 'gold');
 }
 
 // ---------- Actions ----------
@@ -460,6 +523,16 @@ function toggleJoker(){
   render();
 }
 
+function mulligan(){
+  if (S.phase !== 'play' || !S.owned.includes('mulligan') || S.used.includes('mulligan')) return;
+  S.stats.totalPts -= S.score;   // the round so far is thrown out, so its points don't count
+  const returned = S.usedDown;   // the Down copy used this round comes back
+  startRound();
+  if (returned) S.owned.push(returned);
+  S.used.push('mulligan');
+  render();
+}
+
 function freshStart(){
   if (S.phase !== 'play' || !S.owned.includes('fresh') || S.used.includes('fresh')) return;
   S.discard.push(...S.hand);
@@ -472,8 +545,23 @@ function freshStart(){
   render();
 }
 
+
+function downKey(){
+  return S.owned.includes('quad') ? 'quad' : S.owned.includes('triple') ? 'triple' : S.owned.includes('double') ? 'double' : null;
+}
+const DOWN_NAME = {double: 'Double Down', triple: 'Triple Down', quad: 'Quad Down'};
+const DOWN_MULT = {double: 2, triple: 3, quad: 4};
+const DOWN_KEYS = ['double', 'triple', 'quad'];
+// The one Down offer the shop shows: buy Double, then it becomes Triple, then Quad (which can be bought again)
+function downRow(){
+  const c = DOWN_KEYS.find(k => cartQty(k) > 0);
+  const k = c || downKey();
+  return k === null ? 'double' : k === 'double' ? 'triple' : 'quad';
+}
+function mult(){ const k = downKey(); return S.doubleOn && k ? DOWN_MULT[k] : 1; }
+
 function toggleDouble(){
-  if (S.phase !== 'play' || !S.owned.includes('double') || S.used.includes('double')) return;
+  if (S.phase !== 'play' || !downKey() || S.used.includes('down')) return;
   S.doubleOn = !S.doubleOn;
   render();
 }
@@ -483,9 +571,16 @@ function playHand(){
   const {sel, wild} = selection();
   if (!sel.length && !wild) return;
   const play = bestPlay(sel, wild);
-  const doubled = S.doubleOn && S.owned.includes('double') && !S.used.includes('double');
-  const total = doubled ? play.total * 2 : play.total;
-  if (doubled){ S.owned = S.owned.filter(k => k !== 'double'); S.used.push('double'); S.doubleOn = false; }
+  const x = mult();
+  const doubled = x > 1;
+  const total = doubled ? play.total * x : play.total;
+  if (doubled){
+    const k = downKey();
+    S.owned.splice(S.owned.indexOf(k), 1);   // one copy is used up
+    S.usedDown = k;
+    S.used.push('down');                     // one Down per round
+    S.doubleOn = false;
+  }
 
   const prev = S.score;
   S.score += total;
@@ -529,7 +624,7 @@ function endRound(){
     S.bonus = S.score - target;
     S.phase = 'shop';
     S.lastResult = 'cleared';
-    S.owned = S.owned.filter(k => k === 'pocket' || k === 'double'); // other bonuses reset each shop
+    S.owned = S.owned.filter(k => k === 'pocket' || k === 'level' || k === 'double' || k === 'triple' || k === 'quad'); // other bonuses reset each shop
     SFX.win();
   } else {
     S.phase = 'over';
@@ -539,12 +634,12 @@ function endRound(){
 }
 
 function itemCost(i){
-  return i.key === 'pocket' ? 50 * (S.owned.filter(k => k === 'pocket').length + 1) : i.cost;
+  return ESC[i.key] ? ESC[i.key] * (S.owned.filter(k => k === i.key).length + 1) : i.cost;
 }
 
 function buy(key){
   const item = ITEMS.find(i => i.key === key);
-  if (key !== 'pocket' && S.owned.includes(key)) return render();
+  if (!ESC[key] && S.owned.includes(key) && key !== 'quad') return render();
   const cost = itemCost(item);
   if (S.bonus < cost) return render();
   S.bonus -= cost;
@@ -644,11 +739,15 @@ function jokerHTML(){
 
 function tokensHTML(){
   if (!S.owned.length) return '<span class="muted">None</span>';
-  return [...new Set(S.owned)].map(k => {
+  const typeRank = {persist: 0, once: 1, round: 2};
+  const order = Object.keys(ICON);
+  const sorted = [...new Set(S.owned)].sort((a, b) =>
+    typeRank[BADGE[a]] - typeRank[BADGE[b]] || order.indexOf(a) - order.indexOf(b));
+  return sorted.map(k => {
     const it = ITEMS.find(i => i.key === k);
     if (!it) return '';
     const n = S.owned.filter(x => x === k).length;
-    return `<div><span class="tok" data-tip="${it.tip}">${it.name}${n > 1 ? ` ×${n}` : ''}</span></div>`;
+    return `<div><span class="tok" data-tip="${it.tip}">${ICON[k] || ''} ${it.name}${n > 1 ? ` ×${n}` : ''}</span> <span class="btag bt-${BADGE[k]}">${BADGE_LABEL[BADGE[k]]}</span></div>`;
   }).join('');
 }
 
@@ -677,11 +776,13 @@ function playHTML(target){
 
   let dbl = '';
   if (S.owned.includes('fresh') && !S.used.includes('fresh')) dbl += `<button class="tokbtn" onclick="freshStart()" ${S.phase !== 'play' ? 'disabled' : ''}>Fresh Start</button>`;
-  if (S.owned.includes('double')){
-    if (S.used.includes('double')) dbl += `<div class="muted" style="text-align:center">Double Down used this round.</div>`;
-    else dbl += `<button class="tokbtn ${S.doubleOn ? 'glow' : ''}" onclick="toggleDouble()" ${S.phase !== 'play' ? 'disabled' : ''}>Double Down${S.doubleOn ? ' · ON' : ''}</button>`;
+  if (downKey()){
+    const k = downKey();
+    if (S.used.includes('down')) dbl += `<div class="muted" style="text-align:center">${DOWN_NAME[k]} used this round.</div>`;
+    else dbl += `<button class="tokbtn ${S.doubleOn ? 'glow' : ''}" onclick="toggleDouble()" ${S.phase !== 'play' ? 'disabled' : ''}>${DOWN_NAME[k]}${S.doubleOn ? ' · ON' : ''}</button>`;
   }
 
+  if (S.owned.includes('mulligan') && !S.used.includes('mulligan')) dbl += `<button class="tokbtn" onclick="mulligan()" ${S.phase !== 'play' ? 'disabled' : ''}>Mulligan</button>`;
   const piles = `<div class="piles"><button class="pile" onclick="openPile('deck')">Deck <b>${S.deck.length}</b></button><button class="pile" onclick="openPile('discard')">Discard <b>${S.discard.length}</b></button></div>`;
 
   // Mobile-style preview: selected cards (dimmed if not scoring) and the hand they make
@@ -691,9 +792,9 @@ function playHTML(target){
     ...(S.useJoker && S.banked ? [miniJokerHTML(!(PLAY && PLAY.joker))] : [])
   ].join('');
   const pvText = PLAY
-    ? `${PLAY.name} · ${PLAY.pts}${PVS} + ${PLAY.total - PLAY.pts}${PVS} = ${PLAY.total}${PVS}${S.doubleOn ? ` × 2 = ${PLAY.total * 2}${PVS}` : ''}`
+    ? `${PLAY.name} · ${PLAY.pts}${PVS} + ${PLAY.total - PLAY.pts}${PVS} = ${PLAY.total}${PVS}${mult() > 1 ? ` × ${mult()} = ${PLAY.total * mult()}${PVS}` : ''}`
     : '';
-  const previewHTML = `<div class="preview ${S.doubleOn ? 'dbl' : ''}"><div class="pvcards">${minis || '<span class="muted">Select cards to preview your hand</span>'}</div>${PLAY ? `<div class="pvname">${pvText}</div>` : ''}</div>`;
+  const previewHTML = `<div class="preview ${mult() > 1 ? 'dbl' : ''}"><div class="pvcards">${minis || '<span class="muted">Select cards to preview your hand</span>'}</div>${PLAY ? `<div class="pvname">${pvText}</div>` : ''}</div>`;
 
   const selCount = S.selected.length;
   const canPlay = S.plays > 0 && (selCount + (S.useJoker && S.banked ? 1 : 0)) > 0;
@@ -722,25 +823,29 @@ function playHTML(target){
 function cartQty(k){ return S.cart[k] || 0; }
 function cartLineCost(it){
   const q = cartQty(it.key);
-  if (it.key !== 'pocket') return it.cost * q;
-  const own = S.owned.filter(k => k === 'pocket').length;
+  if (!ESC[it.key]) return it.cost * q;
+  const own = S.owned.filter(k => k === it.key).length;
   let sum = 0;
-  for (let j = 0; j < q; j++) sum += 50 * (own + j + 1);
+  for (let j = 0; j < q; j++) sum += ESC[it.key] * (own + j + 1);
   return sum;
 }
 function cartCost(){ return ITEMS.reduce((a, it) => a + cartLineCost(it), 0); }
 function cartAdj(k, d){
   const it = ITEMS.find(i => i.key === k);
-  if (k === 'pocket'){
+  if (ESC[k]){
     const q = cartQty(k) + d;
     if (q < 0) return render();
     if (d > 0){
-      const own = S.owned.filter(x => x === 'pocket').length;
-      if (cartCost() + 50 * (own + cartQty(k) + 1) > S.bonus) return render();
+      const own = S.owned.filter(x => x === k).length;
+      if (cartCost() + ESC[k] * (own + cartQty(k) + 1) > S.bonus) return render();
     }
     S.cart[k] = q;
   } else if (d > 0){
-    if (S.owned.includes(k) || cartCost() + it.cost > S.bonus) return render();
+    const replaced = DOWN_KEYS.includes(k) ? DOWN_KEYS.filter(x => x !== k && cartQty(x) > 0) : [];
+    const base = cartCost() - replaced.reduce((a, x) => a + ITEMS.find(i => i.key === x).cost, 0);
+    const pre = UPG[k];
+    if (S.owned.includes(k) || (pre && !S.owned.includes(pre) && !cartQty(pre)) || base + it.cost > S.bonus) return render();
+    replaced.forEach(x => delete S.cart[x]);
     S.cart[k] = 1;
   } else {
     delete S.cart[k];
@@ -753,6 +858,7 @@ function buyCart(){
     const q = cartQty(it.key);
     for (let j = 0; j < q; j++){
       S.bonus -= itemCost(it);
+      if (UPG[it.key]) S.owned = S.owned.filter(o => o !== UPG[it.key]);
       S.owned.push(it.key);
       S.stats.bought.push(it.key);
     }
@@ -766,42 +872,64 @@ function confirmAndNext(){
   nextRound();
 }
 
+const GROUPS = [
+  {key: 'persist', label: 'Persistent', note: 'carries over until used'},
+  {key: 'once', label: 'Once per round', note: 'resets each shop'},
+  {key: 'round', label: 'Each round', note: 'resets each shop'}
+];
+const ICON = {card:'🃏', discard:'🗑️', hand:'✋', starter:'🤡', insurance:'🛟', fresh:'🔄', mulligan:'🔀', pocket:'💰', level:'📈', double:'2️⃣', triple:'3️⃣', quad:'4️⃣'};
+const COLLAPSED = {};
+function toggleGrp(k){ COLLAPSED[k] = !COLLAPSED[k]; render(); }
+function itemRow(i){
+  const total = cartCost();
+  const q = cartQty(i.key);
+  let price, ctl;
+  if (ESC[i.key]){
+    const own = S.owned.filter(k => k === i.key).length;
+    price = ESC[i.key] * (own + q + 1);
+    ctl = `<div class="qty"><button class="btn ghost" ${q ? '' : 'disabled'} onclick="cartAdj('${i.key}',-1)">−</button><span class="qn">${q}</span><button class="btn" ${total + price > S.bonus ? 'disabled' : ''} onclick="cartAdj('${i.key}',1)">+</button></div>`;
+  } else {
+    price = i.cost;
+    const pre = UPG[i.key];
+    const needs = pre && !S.owned.includes(pre) && !cartQty(pre);
+    if (S.owned.includes(i.key)) ctl = '<span class="muted">Owned</span>';
+    else if (q) ctl = `<button class="btn ghost" onclick="cartAdj('${i.key}',-1)">In cart ✓</button>`;
+    else if (needs) ctl = `<span class="muted">Needs ${DOWN_NAME[pre]}</span>`;
+    else ctl = `<button class="btn" ${total + price > S.bonus ? 'disabled' : ''} onclick="cartAdj('${i.key}',1)">${pre ? 'Upgrade' : 'Add'}</button>`;
+  }
+  return `<div class="item">
+    <div class="ico">${ICON[i.key] || '•'}</div>
+    <div class="iname">${i.name}</div>
+    <div class="icost">${price}${PVS}</div>
+    <div class="idesc">${i.desc}</div>
+    <div class="ictl">${ctl}</div>
+  </div>`;
+}
+
 function shopHTML(){
   const total = cartCost();
   const left = S.bonus - total;
-  const own = S.owned.filter(k => k === 'pocket').length;
-  const rows = ITEMS.map(i => {
-    const q = cartQty(i.key);
-    let price, ctl;
-    if (i.key === 'pocket'){
-      price = 50 * (own + q + 1);
-      ctl = `<div class="qty"><button class="btn ghost" ${q ? '' : 'disabled'} onclick="cartAdj('pocket',-1)">−</button><span class="qn">${q}</span><button class="btn" ${total + price > S.bonus ? 'disabled' : ''} onclick="cartAdj('pocket',1)">+</button></div>`;
-    } else {
-      price = i.cost;
-      const owned = S.owned.includes(i.key);
-      if (owned) ctl = '<span class="muted">Owned</span>';
-      else if (q) ctl = `<button class="btn ghost" onclick="cartAdj('${i.key}',-1)">In cart ✓</button>`;
-      else ctl = `<button class="btn" ${total + price > S.bonus ? 'disabled' : ''} onclick="cartAdj('${i.key}',1)">Add</button>`;
-    }
-    return `<div class="item">
-      <div class="iname">${i.name} <span class="icost">${price}${PVS}</span></div>
-      <div class="idesc">${i.desc}</div>
-      <div class="ictl">${ctl}</div>
+  const groups = GROUPS.map(g => {
+    const items = ITEMS.filter(i => BADGE[i.key] === g.key && (!DOWN_KEYS.includes(i.key) || i.key === downRow()));
+    if (!items.length) return '';
+    const open = !COLLAPSED[g.key];
+    return `<div class="grpbox g-${g.key}">
+      <button class="grphead" onclick="toggleGrp('${g.key}')"><span class="chev">${open ? '▾' : '▸'}</span><span class="gname">${g.label}</span><small>${g.note}</small></button>
+      ${open ? `<div class="grpbody">${items.map(itemRow).join('')}</div>` : ''}
     </div>`;
   }).join('');
   const lines = ITEMS.filter(i => cartQty(i.key) > 0)
-    .map(i => `<div class="cline"><span>${i.name}${i.key === 'pocket' ? ` ×${cartQty(i.key)}` : ''}</span><span>${cartLineCost(i)}${PVS}</span></div>`)
+    .map(i => `<div class="cline"><span>${ICON[i.key] || ''} ${i.name}${ESC[i.key] ? ` ×${cartQty(i.key)}` : ''}</span><span>${cartLineCost(i)}${PVS} <button class="xbtn" onclick="cartAdj('${i.key}',-1)">✕</button></span></div>`)
     .join('') || '<div class="muted">Cart is empty</div>';
   return `
     <div class="clearhdr">Round ${S.round} cleared!</div>
     <p>Bonus points to spend: <b>${S.bonus}${PVS}</b>. Use'em or lose'em</p>
-    <p class="muted">Extra Card, Extra Discard, Extra Hand, Fresh Start and Joker Insurance reset each shop. Pocket Change and Double Down carry over.</p>
-    ${rows}
+    ${groups}
     <div class="cart">
       <h3>Cart</h3>
       ${lines}
       <div class="ctotal"><span>Total</span><b>${total}${PVS}</b></div>
-      <div class="muted">Left after purchase: ${left}${PVS}</div>
+      <div class="muted">Donated to Orphans: ${left}${PVS}</div>
       <div class="row"><button class="btn ghost" ${total ? '' : 'disabled'} onclick="cartClear()">Clear cart</button></div>
     </div>
     <div class="row"><button class="btn" ${left >= 0 ? '' : 'disabled'} onclick="confirmAndNext()">${total ? 'Buy & continue' : `Next round (target ${targetFor(S.round + 1)}${PVS})`}</button></div>`;
@@ -831,7 +959,7 @@ function overHTML(){
       <tr><td>Total points</td><td style="text-align:right"><b>${st.totalPts}${PVS}</b></td></tr>
       <tr><td>Best hand</td><td style="text-align:right">${bestCell}</td></tr>
       <tr><td>Hands played</td><td style="text-align:right">${st.handsPlayed}</td></tr>
-      <tr><td colspan="2" class="muted" style="padding-top:12px">Bonuses bought (times purchased)</td></tr>
+      <tr><td colspan="2" class="muted" style="padding-top:12px">Badges bought (times purchased)</td></tr>
       ${boughtRows}
     </table>
     ${entry ? `<div class="hsform"><div class="muted">New high score! Enter 3 characters for your name.</div><input id="initials" class="initials" maxlength="3" autocomplete="off" placeholder="AAA" oninput="hsInput(this)"><button id="savebtn" class="btn" disabled onclick="saveScore()">Save</button></div>` : ''}
@@ -860,14 +988,14 @@ function tipCardsHTML(p){
 
 function sheetHTML(){
   const hl = PLAY ? PLAY.name : null;
-  const m = S.doubleOn ? 2 : 1;
+  const m = mult();
   return `
-    <p class="muted" style="margin:0 0 4px">Owned bonuses</p>
+    <p class="muted" style="margin:0 0 4px">Owned Badges</p>
     ${tokensHTML()}
-    <h3>Hands${S.doubleOn ? ' (×2)' : ''}</h3>
+    <h3>Hands${m > 1 ? ` (×${m})` : ''}</h3>
     <div class="muted" style="font-size:13px;margin-bottom:6px">Plus the value of each scoring card</div>
     <table class="hands">
-      ${HAND_LIST.map(p => `<tr class="${hl === HAND[p] ? 'on' : ''} ${S.doubleOn ? 'dbl' : ''}"><td><span class="htip">${HAND[p]}<span class="tipbox"><span class="tipdesc">${HAND_TIP[p]}</span><span class="tipcards">${tipCardsHTML(p)}</span></span></span></td><td class="pts" style="text-align:right">${p * m}${PVS}</td></tr>`).join('')}
+      ${HAND_LIST.map(p => `<tr class="${hl === HAND[p] ? 'on' : ''} ${m > 1 ? 'dbl' : ''}"><td><span class="htip">${HAND[p]}<span class="tipbox"><span class="tipdesc">${HAND_TIP[p]}</span><span class="tipcards">${tipCardsHTML(p)}</span></span></span></td><td class="pts" style="text-align:right">${p * m}${PVS}</td></tr>`).join('')}
     </table>
 `;
 }
@@ -919,14 +1047,19 @@ function render(){
     ov.onclick = e => { if (e.target === ov && S.pileView) closePile(); };
     document.body.appendChild(ov);
   }
+  // Rebuilding the modal would jump it back to the top, so keep its scroll position
+  const prevModal = ov.querySelector('.modal');
+  const scrollAt = prevModal ? prevModal.scrollTop : 0;
   ov.innerHTML = modal ? `<div class="modal">${modal}</div>` : '';
+  const nextModal = ov.querySelector('.modal');
+  if (nextModal) nextModal.scrollTop = scrollAt;
   ov.style.display = modal ? 'flex' : 'none';
 
   if (FX.score){
     const f = FX.score;
     FX.score = null;
     tweenScore(f.prev, S.score);
-    popScore(`${f.name} +${f.total} ${PVA}${f.doubled ? ' ×2' : ''}`);
+    popScore(`${f.name} +${f.total} pts${f.doubled ? ' ×2' : ''}`);
   }
   const sb = document.getElementById('soundBtn');
   if (sb){ sb.innerHTML = soundIcon(S.sound); sb.title = S.sound ? 'Sound on' : 'Sound muted'; sb.setAttribute('aria-label', sb.title); }
@@ -1036,7 +1169,7 @@ const TUT_STEPS = [
    stage: '<div class="tut-counters"><div class="counter tut-glow"><div class="num">3</div><div class="lbl">Hands left</div></div><div class="counter disc tut-glow2"><div class="num">3</div><div class="lbl">Discards left</div></div></div>'},
   {title: 'Scoring', text: 'Only cards that make the hand add their value. A Pair of 7s scores 10 for the pair plus 7 + 7, for 24 pts. Unrelated cards add nothing.',
    stage: '<div class="tut-row"><div class="mini suit-1 tut-score"><div class="mr">7</div><div class="ms">♥</div></div><div class="mini suit-0 tut-score" style="animation-delay:.3s"><div class="mr">7</div><div class="ms">♠</div></div><div class="mini suit-2 dim"><div class="mr">2</div><div class="ms">♦</div></div><div class="tut-pop">Pair +24 pts</div></div>'},
-  {title: 'Bonus Shop', text: 'Clear a round and the extra points become bonus points. Spend them in the Bonus Shop. Points you do not spend are lost.',
+  {title: 'Badge Shop', text: 'Clear a round and the extra points become bonus points. Spend them in the Badge Shop. Points you do not spend are lost.',
    stage: '<div class="tut-shop"><div class="tut-bonus">+40 pts Bonus</div><div class="tut-item">Pocket Change · 50 points</div></div>'},
   {title: 'Jokers', text: 'A Joker is a wildcard worth 0 points. Drawing one banks it for later. Drawing a second Joker while one is banked loses both.',
    stage: '<div class="tut-stack"><div class="flash gold tut-f1">Joker banked! Use it as a wildcard.</div><div class="flash red tut-f2">Banked Joker lost!</div></div>'}
