@@ -240,7 +240,7 @@ td{padding:5px 2px;border-bottom:1px solid var(--line)}
 <script>
 // ---------- Constants ----------
 const STEP = 50;                       // round target = STEP x round
-const targetFor = r => 40 * r + 10; // 50, 90, 130, ...
+const targetFor = r => 40 * r + 10; // 50, 90, 130, 170, ... linear
 const PVS = ' pts';
 const SAVE_KEY = 'solatro-run';
 
@@ -274,16 +274,15 @@ const HAND_EX = {
   10:[[8,0],[8,1]],
   5:[[14,0],[13,1],[7,2],[4,3],[2,0]]
 };
-const ESC = {pocket: 50, level: 10};
+const ESC = {pocket: 50};
 const UPG = {triple: 'double', quad: 'triple'};   // upgrades replace the tier below
 // Badge types: persist = carries over until used or ended; once = once per round; round = each round, resets each shop
-const BADGE = {pocket:'persist', level:'persist', double:'persist', triple:'persist', quad:'persist',
+const BADGE = {pocket:'persist', double:'persist', triple:'persist', quad:'persist',
   insurance:'once', fresh:'once', mulligan:'once', card:'round', discard:'round', hand:'round', starter:'round'};
 const BADGE_LABEL = {persist:'Persistent', once:'Once per round', round:'Each round'};   // bonuses whose price rises with each copy owned
 const ITEMS = [
   {key:'card',    name:'Extra Card',    cost:10,  desc:'+1 card in hand each round', tip:'Hand limit +1 each round. Your 9th card shows in slot 5 of row one. Resets each shop.'},
   {key:'discard', name:'Extra Discard', cost:25,  desc:'+1 discard each round', tip:'Start each round with 4 discards instead of 3. Resets each shop.'},
-  {key:'level', name:'Compound Interest', cost:10, desc:'Adds 1 × round number each round', tip:'Each copy adds 1 × the round number to your score at the start of every round. Copies stack, and each one costs 10 more than the last. Kept between shops.'},
   {key:'pocket',  name:'Pocket Change', cost:50,  desc:'+25 pts at round start', tip:'+25 pts at the start of each round for each one owned. Kept between shops. Each purchase costs 50 points more than the last.'},
   {key:'hand',    name:'Extra Hand',    cost:50,  desc:'+1 Hand each round', tip:'Start each round with 4 Hands instead of 3. Resets each shop.'},
   {key:'mulligan', name:'Mulligan', cost:40, desc:'Once per round: restart the round', tip:'Once per round, shuffle the deck, throw out the round so far, and deal a new hand. A banked Joker stays banked. Resets each shop.'},
@@ -487,7 +486,7 @@ function startRound(){
   S.plays = has('hand') ? 4 : 3;
   S.discards = has('discard') ? 4 : 3;
   S.limit = has('card') ? 9 : 8;
-  S.score = 25 * count('pocket') + count('level') * S.round;
+  S.score = 25 * count('pocket');
   S.stats.totalPts += S.score;
   S.doubleOn = false;
   S.usedDown = null;
@@ -624,7 +623,7 @@ function endRound(){
     S.bonus = S.score - target;
     S.phase = 'shop';
     S.lastResult = 'cleared';
-    S.owned = S.owned.filter(k => k === 'pocket' || k === 'level' || k === 'double' || k === 'triple' || k === 'quad'); // other bonuses reset each shop
+    S.owned = S.owned.filter(k => k === 'pocket' || k === 'double' || k === 'triple' || k === 'quad'); // other bonuses reset each shop
     SFX.win();
   } else {
     S.phase = 'over';
@@ -877,7 +876,7 @@ const GROUPS = [
   {key: 'once', label: 'Once per round', note: 'resets each shop'},
   {key: 'round', label: 'Each round', note: 'resets each shop'}
 ];
-const ICON = {card:'🃏', discard:'🗑️', hand:'✋', starter:'🤡', insurance:'🛟', fresh:'🔄', mulligan:'🔀', pocket:'💰', level:'📈', double:'2️⃣', triple:'3️⃣', quad:'4️⃣'};
+const ICON = {card:'🃏', discard:'🗑️', hand:'✋', starter:'🤡', insurance:'🛟', fresh:'🔄', mulligan:'🔀', pocket:'💰', double:'2️⃣', triple:'3️⃣', quad:'4️⃣'};
 const COLLAPSED = {};
 function toggleGrp(k){ COLLAPSED[k] = !COLLAPSED[k]; render(); }
 function itemRow(i){
