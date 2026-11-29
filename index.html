@@ -133,6 +133,18 @@ h3{margin:18px 0 6px;font-size:22px}
 .mini.suit-2{color:#e08a00}
 .mini.suit-3{color:#1e6b2e}
 .mini.jokercard svg{width:26px;height:26px}
+#spin{position:fixed;inset:0;background:rgba(4,22,13,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:88}
+.spinmodal{background:var(--panel);border:2px solid var(--accent);border-radius:16px;padding:20px;width:min(360px,100%);text-align:center}
+.wheelwrap{position:relative;width:240px;height:240px;margin:12px auto}
+.spinner{transition:transform 3s cubic-bezier(.2,.8,.2,1);transform:rotate(0deg);display:block}
+.wsym{position:absolute;transform:translate(-50%,-50%);font-size:22px;line-height:1;pointer-events:none;opacity:0;font-weight:800;text-shadow:0 1px 2px #000}
+.wheelwrap.done .wsym{opacity:1}
+.reels{display:flex;gap:12px;justify-content:center;margin:16px 0}
+.reel{width:84px;height:110px;background:var(--card);color:#222;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800}
+.pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:20px solid var(--accent)}
+.spinres{min-height:48px;font-size:17px;line-height:1.4;margin-bottom:8px}
+.mini.wild{border:2px dashed #6a2bb0;color:#6a2bb0}
+.mini.wild .ms svg{display:block;margin:0 auto}
 .mini.dim{opacity:.3;filter:grayscale(.7)}
 .pvname{margin-top:6px;font-size:16px;font-weight:700;color:var(--accent)}
 .hsform{display:flex;flex-direction:column;align-items:center;gap:10px;margin:16px 0}
@@ -149,6 +161,10 @@ table.hs tr.on td{background:var(--accent);color:#222;font-weight:700}
 .bd-once{border-left-color:#2d6fb3}
 .bd-round{border-left-color:#2e8b57}
 .legend{font-size:13px;color:var(--muted);margin:8px 0;line-height:2}
+.roundfx{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:-4px 0 10px}
+.fxchip{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:#14603a;border:1px solid #2c7a4d;color:var(--ink)}
+.rbonus{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:-4px 0 10px}
+.rb{background:var(--card);color:#222;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px}
 .pilegrid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
 .pilegrid .mini{width:52px;height:72px}
 .pilegrid .mini .mr{font-size:20px}
@@ -227,6 +243,48 @@ td{padding:5px 2px;border-bottom:1px solid var(--line)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none !important;transition:none !important}
 }
+
+/* Shop: quieter, less cramped */
+.modal{padding:16px}
+.grpbox{margin:8px 0;border-width:1px;border-color:color-mix(in srgb, currentColor 40%, transparent)}
+.grphead{padding:8px 10px;font-size:11px;letter-spacing:1px}
+.grpbody{padding:0 10px 2px}
+.item{grid-template-columns:34px minmax(0,1fr) auto;column-gap:10px;padding:9px 0;border-bottom:1px solid rgba(195,226,207,.14)}
+.item:last-child{border-bottom:none}
+.ico{font-size:20px;grid-row:1 / span 2}
+.iname{font-size:15px;font-weight:700}
+.idesc{font-size:12.5px;line-height:1.3}
+.icost{font-size:14px;color:var(--accent)}
+.ictl .btn{padding:7px 12px;font-size:13px;min-height:36px}
+.ictl .muted{font-size:12px}
+.cart{margin-top:10px;padding-top:4px}
+.cart h3{font-size:16px;margin:6px 0}
+.cline{font-size:14px;padding:3px 0}
+.ctotal{font-size:16px;padding:8px 0 2px}
+.clearhdr{font-size:20px;margin-bottom:4px}
+
+/* Tabbed shop */
+.shophdr{margin-bottom:8px}
+.tabs{display:flex;gap:6px;margin:8px 0 4px}
+.tab{flex:1;min-height:44px;padding:8px 4px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.tab.on{background:var(--accent);color:#222;border-color:var(--accent)}
+.tabn{font-weight:600;opacity:.75}
+.row2{display:grid;grid-template-columns:34px minmax(0,1fr) auto;column-gap:10px;row-gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(195,226,207,.14)}
+.row2 .ico{font-size:22px;text-align:center}
+.nm{font-weight:700;font-size:15px}
+.pr{color:var(--accent);font-weight:700;font-size:14px;margin-left:4px}
+.ds{font-size:12.5px;color:var(--muted);line-height:1.3}
+.ct .btn{min-height:40px;padding:8px 12px;font-size:14px}
+.trim{grid-column:2 / span 2;display:flex;flex-direction:column;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chipbtn{min-width:40px;min-height:40px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:#222;font-weight:800;font-family:inherit;cursor:pointer}
+.chipbtn.picked{background:#c0392b;color:#fff;text-decoration:line-through}
+.cartdet{margin-top:10px}
+.cartdet summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.cartbar{position:sticky;bottom:-16px;margin:12px -16px -16px;padding:12px 16px;background:var(--panel);border-top:2px solid var(--accent);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cartbar .btn{min-height:44px}
+.cartl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.clr{min-height:36px;padding:6px 10px;font-size:13px}
 </style>
 </head>
 <body>
@@ -278,7 +336,7 @@ const HAND_EX = {
 const ESC = {pocket: 50};
 const UPG = {triple: 'double', quad: 'triple'};   // upgrades replace the tier below
 // Badge types: persist = carries over until used or ended; once = once per round; round = each round, resets each shop
-const BADGE = {pocket:'persist', double:'persist', triple:'persist', quad:'persist',
+const BADGE = {wheel:'once', rankwheel:'once', handwheel:'once', pocket:'persist', double:'persist', triple:'persist', quad:'persist',
   insurance:'once', fresh:'once', mulligan:'once', card:'round', discard:'round', hand:'round', starter:'round'};
 const BADGE_LABEL = {persist:'Persistent', once:'Once per round', round:'Each round'};   // bonuses whose price rises with each copy owned
 const ITEMS = [
@@ -286,7 +344,10 @@ const ITEMS = [
   {key:'discard', name:'Extra Discard', cost:25,  desc:'+1 discard each round', tip:'Start each round with 4 discards instead of 3. Resets each shop.'},
   {key:'pocket',  name:'Pocket Change', cost:50,  desc:'+25 pts at round start', tip:'+25 pts at the start of each round for each one owned. Kept between shops. Each purchase costs 50 points more than the last.'},
   {key:'hand',    name:'Extra Hand',    cost:50,  desc:'+1 Hand each round', tip:'Start each round with 4 Hands instead of 3. Resets each shop.'},
-  {key:'mulligan', name:'Mulligan', cost:40, desc:'Once per round: restart the round', tip:'Once per round, shuffle the deck, throw out the round so far, and deal a new hand. A banked Joker stays banked. Resets each shop.'},
+  {key:'mulligan', name:'Mulligan', cost:60, desc:'Once per round: restart the round', tip:'Once per round, shuffle the deck, throw out the round so far, and deal a new hand. A banked Joker stays banked. Resets each shop.'},
+  {key:'wheel', name:'Suit Roulette', cost:80, desc:'Spin once per round for a lucky suit', tip:'Once per round, spin a roulette of the four suits. Each scoring card of the winning suit adds the round number to your score for the rest of the round. Resets each shop.'},
+  {key:'rankwheel', name:'Rank Roulette', cost:40, desc:'Spin once per round for a lucky rank', tip:'Once per round, spin a roulette of the thirteen ranks. Each scoring card of the winning rank adds twice the round number to your score for the rest of the round. Resets each shop.'},
+  {key:'handwheel', name:'Hand Roulette', cost:50, desc:'Spin once per round for a lucky hand', tip:'Once per round, spin a roulette of the hands. If you make the winning hand for the rest of the round, it scores 1.5 times. Resets each shop.'},
   {key:'fresh',   name:'Fresh Start',   cost:40,  desc:'Once per round: new hand', tip:'Once per round, discard your whole hand and draw a new one. Resets each shop.'},
   {key:'insurance', name:'Joker Insurance', cost:60, desc:'Once per round: keep banked Joker', tip:'Once per round, if a second Joker is drawn while one is banked, the banked Joker is kept and the new one is lost. Resets each shop.'},
   {key:'double',  name:'Double Down',  cost:75, desc:'Double one played hand', tip:'Toggle it on before playing to double that hand. It is used up when a hand is played with it on. Kept between shops.'},
@@ -326,6 +387,8 @@ function fresh(){
     doubleOn: false, used: [], selected: [], useJoker: false,
     phase: 'play', msg: '', sort: 'rank', flash: null,
     lastResult: null, sound: true, cart: {}, scoreSaved: false,
+    spots: {suit: [0,1,2,3], rank: [0,1,2,3,4,5,6,7,8,9,10,11,12], hand: [0,1,2,3,4,5,6,7,8,9,10]},
+    picks: {suit: [], rank: [], hand: []},
     stats: {bestHand: null, bestPlay: 0, handsPlayed: 0, bought: [], totalPts: 0}
   };
 }
@@ -372,7 +435,7 @@ function matchedCards(cs, pts){
 // Tries every subset of the selected cards (with the Joker optionally as a wildcard)
 // and keeps the one with the highest total: hand points plus the value of the matching cards.
 function bestPlay(sel, wild){
-  const best = {total: 0, pts: 0, name: null, ids: new Set(), joker: false, size: 0};
+  const best = {total: 0, pts: 0, name: null, ids: new Set(), joker: false, size: 0, rep: null, chips: 0, mult: 1};
   const n = sel.length;
   for (let mask = 0; mask < (1 << n); mask++){
     const base = sel.filter((_, i) => mask & (1 << i));
@@ -384,18 +447,37 @@ function bestPlay(sel, wild){
         const cs = rep ? [...base, rep] : base;
         const pts = scoreCards(cs);
         const m = matchedCards(cs, pts);
-        const total = pts + m.reduce((a, c) => a + (c === rep ? 0 : cardValue(c)), 0);
+        const chips = m.reduce((a, c) => a + cardValue(c) + wheelBonus(c), 0);
+        const hm = S.handWheel && pts === S.handWheel.pts ? S.handWheel.mult : 1;
+        const total = Math.round((pts + chips) * hm);
         if (total > best.total || (total === best.total && size < best.size)){
           Object.assign(best, {
-            total, pts, name: HAND[pts], size,
+            total, pts, name: HAND[pts], size, chips, mult: hm,
             ids: new Set(m.filter(c => c.id !== undefined).map(c => c.id)),
-            joker: !!rep && m.includes(rep)
+            joker: !!rep && m.includes(rep),
+            rep: !!rep && m.includes(rep) ? rep : null
           });
         }
       }
     }
   }
   return best;
+}
+
+function roundBonusHTML(){
+  const SUIT_L = ['♠','♥','♦','♣'], SUIT_INK = ['#111','#d9403f','#e08a00','#1e6b2e'];
+  const parts = [];
+  if (S.wheel) parts.push(`<span class="rb"><span style="color:${SUIT_INK[S.wheel.suit]}">${SUIT_L[S.wheel.suit]}</span> +${S.wheel.bonus} each</span>`);
+  if (S.rankWheel) parts.push(`<span class="rb">${RANK_L[S.rankWheel.rank - 2]} +${S.rankWheel.bonus} each</span>`);
+  if (S.handWheel) parts.push(`<span class="rb">${HAND_SHORT[S.handWheel.pts]} ×${S.handWheel.mult}</span>`);
+  return parts.length ? `<div class="rbonus">${parts.join('')}</div>` : '';
+}
+
+function wheelBonus(c){
+  let b = 0;
+  if (S.wheel && c.suit === S.wheel.suit) b += S.wheel.bonus;
+  if (S.rankWheel && c.rank === S.rankWheel.rank) b += S.rankWheel.bonus;
+  return b;
 }
 
 function selection(){
@@ -479,6 +561,9 @@ function startRound(){
   const has = k => S.owned.includes(k);
   const count = k => S.owned.filter(x => x === k).length;
   // Everything returns to the deck each round; a banked Joker stays banked
+  S.wheel = null;
+  S.rankWheel = null;
+  S.handWheel = null;
   const starterBanked = has('starter') && !S.banked;
   if (starterBanked) S.banked = ALL.find(c => c.joker);
   S.deck = shuffle(ALL.filter(c => c !== S.banked));
@@ -498,6 +583,7 @@ function startRound(){
   S.msg = `Round ${S.round}: reach ${targetFor(S.round)} points.`;
   drawTo(S.limit, true);
   if (starterBanked) setFlash('My First Joker: a Joker is banked for you.', 'gold');
+  queueWheels();
 }
 
 // ---------- Actions ----------
@@ -618,6 +704,8 @@ function discardSel(){
 }
 
 function endRound(){
+  S.spots = fullSpots();
+  S.picks = emptyPicks();
   const target = targetFor(S.round);
   if (S.score >= target){
     S.survived = S.round;
@@ -652,6 +740,7 @@ function nextRound(){
   S.round++;
   S.bonus = 0; // points don't carry over
   S.cart = {};
+  S.picks = emptyPicks();
   startRound();
   render();
 }
@@ -714,6 +803,13 @@ function loadRun(){
 // ---------- Markup helpers ----------
 function miniHTML(c, dim){
   return `<div class="mini suit-${c.suit}${dim ? ' dim' : ''}"><div class="mr">${LABEL[c.rank] || c.rank}</div><div class="ms">${SUIT[c.suit]}</div></div>`;
+}
+
+function miniJokerSmallHTML(dim){
+  return `<div class="mini wild jokerchip${dim ? ' dim' : ''}"><svg viewBox="0 0 64 64" width="26" height="26" aria-label="Joker"><path d="M12 44 L6 22 L20 32 L32 10 L44 32 L58 22 L52 44 Z" fill="#6a2bb0"/><rect x="12" y="44" width="40" height="8" rx="3" fill="#f2b84b"/><circle cx="6" cy="22" r="4" fill="#f2b84b"/><circle cx="32" cy="10" r="4" fill="#f2b84b"/><circle cx="58" cy="22" r="4" fill="#f2b84b"/></svg></div>`;
+}
+function miniWildHTML(c, dim){
+  return `<div class="mini wild${dim ? ' dim' : ''}"><div class="mr">${LABEL[c.rank] || c.rank}</div><div class="ms"><svg viewBox="0 0 64 64" width="16" height="16"><path d="M12 44 L6 22 L20 32 L32 10 L44 32 L58 22 L52 44 Z" fill="#6a2bb0"/><rect x="12" y="44" width="40" height="8" rx="3" fill="#f2b84b"/><circle cx="6" cy="22" r="4" fill="#f2b84b"/><circle cx="32" cy="10" r="4" fill="#f2b84b"/><circle cx="58" cy="22" r="4" fill="#f2b84b"/></svg></div></div>`;
 }
 
 function miniJokerHTML(dim){
@@ -787,12 +883,26 @@ function playHTML(target){
 
   // Mobile-style preview: selected cards (dimmed if not scoring) and the hand they make
   const selCards = sorted.filter(c => S.selected.includes(c.id));
-  const minis = [
-    ...selCards.map(c => miniHTML(c, !(PLAY && PLAY.ids.has(c.id)))),
-    ...(S.useJoker && S.banked ? [miniJokerHTML(!(PLAY && PLAY.joker))] : [])
-  ].join('');
+  const cmp = S.sort === 'suit' ? (a, b) => a.suit - b.suit || b.rank - a.rank : (a, b) => b.rank - a.rank || a.suit - b.suit;
+  const shown = [...selCards.map(c => ({card: c, dim: !(PLAY && PLAY.ids.has(c.id))}))];
+  if (S.useJoker && S.banked){
+    if (PLAY && PLAY.rep) shown.push({card: PLAY.rep, wild: true, dim: false});
+    else shown.push({card: null, dim: true});
+  }
+  shown.sort((a, b) => {
+    if (a.wild && b.wild) return 0;
+    if (a.wild || b.wild){
+      const w = a.wild ? a : b, o = a.wild ? b : a;
+      if (S.sort === 'suit') return a.wild ? 1 : -1;   // the Joker has no suit, so it sits last in Suit view
+      const r = w.card.rank - o.card.rank;              // otherwise it sorts by the rank it stands in for
+      return a.wild ? -r : r;
+    }
+    if (!a.card || !b.card) return a.card ? -1 : 1;
+    return cmp(a.card, b.card);
+  });
+  const minis = shown.map(s => s.wild ? miniWildHTML(s.card, s.dim) : !s.card ? miniJokerSmallHTML(s.dim) : miniHTML(s.card, s.dim)).join('');
   const pvText = PLAY
-    ? `${PLAY.name} · ${PLAY.pts}${PVS} + ${PLAY.total - PLAY.pts}${PVS} = ${PLAY.total}${PVS}${mult() > 1 ? ` × ${mult()} = ${PLAY.total * mult()}${PVS}` : ''}`
+    ? `${PLAY.name} · ${PLAY.pts} + ${PLAY.chips} = ${PLAY.pts + PLAY.chips}${PLAY.mult > 1 ? ` × ${PLAY.mult} = ${PLAY.total}` : ''}${PVS}${mult() > 1 ? ` × ${mult()} = ${PLAY.total * mult()}${PVS}` : ''}`
     : '';
   const previewHTML = `<div class="preview ${mult() > 1 ? 'dbl' : ''}"><div class="pvcards">${minis || '<span class="muted">Select cards to preview your hand</span>'}</div>${PLAY ? `<div class="pvname">${pvText}</div>` : ''}</div>`;
 
@@ -803,6 +913,7 @@ function playHTML(target){
   return `
     ${flash}
     <h2>Round ${S.round}</h2>
+    ${roundBonusHTML()}
     <div class="prog">${barInner}</div>
     ${needLine}
     ${previewHTML}
@@ -829,7 +940,7 @@ function cartLineCost(it){
   for (let j = 0; j < q; j++) sum += ESC[it.key] * (own + j + 1);
   return sum;
 }
-function cartCost(){ return ITEMS.reduce((a, it) => a + cartLineCost(it), 0); }
+function cartCost(){ return ITEMS.reduce((a, it) => a + cartLineCost(it), 0) + removalCost(); }
 function cartAdj(k, d){
   const it = ITEMS.find(i => i.key === k);
   if (ESC[k]){
@@ -849,11 +960,13 @@ function cartAdj(k, d){
     S.cart[k] = 1;
   } else {
     delete S.cart[k];
+    if (RL[k]) S.picks[RL[k]] = [];
   }
   render();
 }
-function cartClear(){ S.cart = {}; render(); }
+function cartClear(){ S.cart = {}; S.picks = emptyPicks(); render(); }
 function buyCart(){
+  S.bonus -= removalCost();
   for (const it of ITEMS){
     const q = cartQty(it.key);
     for (let j = 0; j < q; j++){
@@ -863,6 +976,10 @@ function buyCart(){
       S.stats.bought.push(it.key);
     }
   }
+  for (const r of ['suit','rank','hand']){
+    if (S.picks[r].length) S.spots[r] = S.spots[r].filter(i => !S.picks[r].includes(i));
+  }
+  S.picks = emptyPicks();
   S.cart = {};
 }
 
@@ -877,7 +994,7 @@ const GROUPS = [
   {key: 'once', label: 'Once per round', note: 'resets each shop'},
   {key: 'round', label: 'Each round', note: 'resets each shop'}
 ];
-const ICON = {card:'🃏', discard:'🗑️', hand:'✋', starter:'🤡', insurance:'🛟', fresh:'🔄', mulligan:'🔀', pocket:'💰', double:'2️⃣', triple:'3️⃣', quad:'4️⃣'};
+const ICON = {card:'🃏', discard:'🗑️', hand:'✋', starter:'🤡', insurance:'🛟', fresh:'🔄', mulligan:'🔀', pocket:'💰', wheel:'🎡', rankwheel:'🔢', handwheel:'🎯', double:'2️⃣', triple:'3️⃣', quad:'4️⃣'};
 const COLLAPSED = {};
 function toggleGrp(k){ COLLAPSED[k] = !COLLAPSED[k]; render(); }
 function itemRow(i){
@@ -906,33 +1023,81 @@ function itemRow(i){
   </div>`;
 }
 
+let SHOP_TAB = 'persist';
+const TAB_LABEL = {persist: 'Persistent', once: 'Once a round', round: 'Each round'};
+function setTab(k){ SHOP_TAB = k; render(); }
+function trimHTML(rk){
+  const r = RL[rk];
+  const picks = S.picks[r];
+  // Hand spots show lowest on the left and highest on the right
+  const order = r === 'hand' ? [...S.spots[r]].reverse() : S.spots[r];
+  const chips = order.map(idx =>
+    `<button class="chipbtn ${picks.includes(idx) ? 'picked' : ''}" onclick="cartPick('${r}',${idx})">${SPOT_LABEL[r][idx]}</button>`).join('');
+  const max = maxRemove(r);
+  const next = picks.length < max ? `Next removal: <b>${SPOT_COST[r][picks.length]}${PVS}</b>` : 'Maximum removed';
+  return `<div class="trim"><div class="muted">${next} · up to ${max} · costs ${SPOT_COST[r].join(' · ')}${PVS}</div><div class="chips">${chips}</div></div>`;
+}
+function shopRow(i){
+  const total = cartCost();
+  const q = cartQty(i.key);
+  const pre = UPG[i.key];
+  let price, ctl;
+  if (ESC[i.key]){
+    const own = S.owned.filter(k => k === i.key).length;
+    price = ESC[i.key] * (own + q + 1);
+    ctl = `<div class="qty"><button class="btn ghost" ${q ? '' : 'disabled'} onclick="cartAdj('${i.key}',-1)">−</button><span class="qn">${q}</span><button class="btn" ${total + price > S.bonus ? 'disabled' : ''} onclick="cartAdj('${i.key}',1)">+</button></div>`;
+  } else {
+    price = i.cost;
+    const needs = pre && !S.owned.includes(pre) && !cartQty(pre);
+    if (S.owned.includes(i.key)) ctl = '<span class="muted">Owned</span>';
+    else if (q) ctl = `<button class="btn ghost" onclick="cartAdj('${i.key}',-1)">In cart ✓</button>`;
+    else if (needs) ctl = `<span class="muted">Needs ${DOWN_NAME[pre]}</span>`;
+    else ctl = `<button class="btn" ${total + price > S.bonus ? 'disabled' : ''} onclick="cartAdj('${i.key}',1)">${pre ? 'Upgrade' : 'Buy'} ${price}</button>`;
+  }
+  const trim = RL[i.key] && q ? trimHTML(i.key) : '';
+  return `<div class="row2">
+    <div class="ico">${ICON[i.key] || '•'}</div>
+    <div class="txt"><div class="nm">${i.name} <span class="pr">${price}${PVS}</span></div><div class="ds">${i.desc}</div></div>
+    <div class="ct">${ctl}</div>
+    ${trim}
+  </div>`;
+}
 function shopHTML(){
   const total = cartCost();
   const left = S.bonus - total;
-  const groups = GROUPS.map(g => {
-    const items = ITEMS.filter(i => BADGE[i.key] === g.key && (!DOWN_KEYS.includes(i.key) || i.key === downRow()));
-    if (!items.length) return '';
-    const open = !COLLAPSED[g.key];
-    return `<div class="grpbox g-${g.key}">
-      <button class="grphead" onclick="toggleGrp('${g.key}')"><span class="chev">${open ? '▾' : '▸'}</span><span class="gname">${g.label}</span><small>${g.note}</small></button>
-      ${open ? `<div class="grpbody">${items.map(itemRow).join('')}</div>` : ''}
-    </div>`;
+  const removals = ['suit','rank','hand'].filter(r => S.picks[r].length);
+  const cartCount = ITEMS.filter(i => cartQty(i.key) > 0).length + removals.length;
+  const tabs = GROUPS.map(g => {
+    const n = ITEMS.filter(i => BADGE[i.key] === g.key && (!DOWN_KEYS.includes(i.key) || i.key === downRow())).length;
+    return `<button class="tab ${SHOP_TAB === g.key ? 'on' : ''}" onclick="setTab('${g.key}')">${TAB_LABEL[g.key]} <span class="tabn">${n}</span></button>`;
   }).join('');
+  const items = ITEMS.filter(i => BADGE[i.key] === SHOP_TAB && (!DOWN_KEYS.includes(i.key) || i.key === downRow()));
+  const list = items.map(shopRow).join('') || '<p class="muted">Nothing here right now.</p>';
   const lines = ITEMS.filter(i => cartQty(i.key) > 0)
-    .map(i => `<div class="cline"><span>${ICON[i.key] || ''} ${i.name}${ESC[i.key] ? ` ×${cartQty(i.key)}` : ''}</span><span>${cartLineCost(i)}${PVS} <button class="xbtn" onclick="cartAdj('${i.key}',-1)">✕</button></span></div>`)
+    .map(i => `<div class="cline"><span>${i.name}${ESC[i.key] ? ` ×${cartQty(i.key)}` : ''}</span><span>${cartLineCost(i)}${PVS}</span></div>`)
+    .concat(removals.map(r => {
+      const n = S.picks[r].length;
+      return `<div class="cline"><span>Remove ${n} ${r} spot${n > 1 ? 's' : ''}</span><span>${SPOT_COST[r].slice(0, n).reduce((a, b) => a + b, 0)}${PVS}</span></div>`;
+    }))
     .join('') || '<div class="muted">Cart is empty</div>';
   return `
-    <div class="clearhdr">Round ${S.round} cleared!</div>
-    <p>Bonus points to spend: <b>${S.bonus}${PVS}</b>. Use'em or lose'em</p>
-    ${groups}
-    <div class="cart">
-      <h3>Cart</h3>
-      ${lines}
-      <div class="ctotal"><span>Total</span><b>${total}${PVS}</b></div>
-      <div class="muted">Donated to Orphans: ${left}${PVS}</div>
-      <div class="row"><button class="btn ghost" ${total ? '' : 'disabled'} onclick="cartClear()">Clear cart</button></div>
+    <div class="shophdr">
+      <div class="clearhdr">Round ${S.round} cleared!</div>
+      <div class="muted">Bonus points: <b>${S.bonus}${PVS}</b> · Use'em or lose'em</div>
+      <div class="muted">Next target: ${targetFor(S.round + 1)}${PVS}</div>
     </div>
-    <div class="row"><button class="btn" ${left >= 0 ? '' : 'disabled'} onclick="confirmAndNext()">${total ? 'Buy & continue' : `Next round (target ${targetFor(S.round + 1)}${PVS})`}</button></div>`;
+    <div class="tabs">${tabs}</div>
+    <div class="shoplist">${list}</div>
+    <details class="cartdet">
+      <summary>Cart · ${cartCount} item${cartCount === 1 ? '' : 's'}</summary>
+      ${lines}
+      <div class="muted">Donated to Orphans: ${left}${PVS}</div>
+    </details>
+    <div class="cartbar">
+      <div class="cartl"><span class="muted">Total</span> <b>${total}${PVS}</b>
+        <button class="btn ghost clr" ${total ? '' : 'disabled'} onclick="cartClear()">Clear all</button></div>
+      <button class="btn" ${left >= 0 ? '' : 'disabled'} onclick="confirmAndNext()">${total ? 'Buy & continue' : 'Next round'}</button>
+    </div>`;
 }
 
 function overHTML(){
@@ -1027,6 +1192,191 @@ function popScore(text){
   setTimeout(() => d.remove(), 1400);
 }
 
+// ---------- Suit Roulette ----------
+const SUIT_NAME = ['Spades', 'Hearts', 'Diamonds', 'Clubs'];
+const CARD_FACE = '#fbfaf6';
+const SUIT_INK_C = ['#111','#d9403f','#e08a00','#1e6b2e'];
+function suitChip(s){
+  return `<span class="rb"><span style="color:${SUIT_INK_C[s]}">${['♠','♥','♦','♣'][s]}</span> ${SUIT_NAME[s]}</span>`;
+}
+const RANK_L = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const RANK_FILL = ['#b3262e','#2d6fb3','#e08a00','#2e8b57','#8e44ad','#d9a441','#16a085','#c0392b','#34495e','#7f8c8d','#e67e22','#27ae60','#2980b9'];
+const PALETTE = RANK_FILL;
+const HAND_SHORT = {[PTS.FIVE]:'5K',[PTS.ROYAL]:'RF',[PTS.SF]:'SF',[PTS.QUAD]:'4K',[PTS.FULL]:'FH',[PTS.FLUSH]:'FL',[PTS.STRAIGHT]:'ST',[PTS.TRIP]:'3K',[PTS.TWO]:'2P',[PTS.PAIR]:'PR',[PTS.HC]:'HC'};
+const RL = {wheel: 'suit', rankwheel: 'rank', handwheel: 'hand'};   // roulette badge -> its spot list
+const SPOT_LABEL = {suit: ['♠','♥','♦','♣'], rank: RANK_L, hand: HAND_LIST.map(p => HAND_SHORT[p])};
+const SPOT_COST = {suit: [40, 80], rank: [15, 30, 45, 60, 75, 90], hand: [20, 40, 60, 80, 100]};
+function fullSpots(){ return {suit: [0,1,2,3], rank: [0,1,2,3,4,5,6,7,8,9,10,11,12], hand: [0,1,2,3,4,5,6,7,8,9,10]}; }
+function emptyPicks(){ return {suit: [], rank: [], hand: []}; }
+// A roulette never drops below half its spots, rounded up
+function maxRemove(r){ const n = fullSpots()[r].length; return n - Math.ceil(n / 2); }
+function removalCost(){
+  return ['suit','rank','hand'].reduce((a, r) => a + SPOT_COST[r].slice(0, S.picks[r].length).reduce((x, y) => x + y, 0), 0);
+}
+function cartPick(r, idx){
+  const rk = Object.keys(RL).find(k => RL[k] === r);
+  if (!S.cart[rk]) return render();
+  const picks = S.picks[r];
+  if (picks.includes(idx)){
+    S.picks[r] = picks.filter(i => i !== idx);
+  } else {
+    if (picks.length >= maxRemove(r)) return render();
+    if (cartCost() + SPOT_COST[r][picks.length] > S.bonus) return render();
+    S.picks[r] = [...picks, idx];
+  }
+  render();
+}
+function wheelSVG(n, fills){
+  const step = 360 / n;
+  return Array.from({length: n}, (_, i) => {
+    const a0 = i * step * Math.PI / 180, a1 = (i + 1) * step * Math.PI / 180;
+    const x0 = (50 + 50 * Math.sin(a0)).toFixed(2), y0 = (50 - 50 * Math.cos(a0)).toFixed(2);
+    const x1 = (50 + 50 * Math.sin(a1)).toFixed(2), y1 = (50 - 50 * Math.cos(a1)).toFixed(2);
+    return `<path d="M50 50 L${x0} ${y0} A50 50 0 ${step > 180 ? 1 : 0} 1 ${x1} ${y1} Z" fill="${fills[i]}" stroke="#0b3d25" stroke-width="1.5"/>`;
+  }).join('');
+}
+// Spins a wheel so that segment `winner` stops under the pointer at the top
+function spinWheel(title, labels, fills, inks, winner, resultHTML){
+  const n = labels.length, step = 360 / n;
+  const R = 1440 + ((360 - (winner * step + step / 2)) % 360);
+  const labelsHTML = labels.map((t, i) => {
+    const a = ((i * step + step / 2 + R) % 360) * Math.PI / 180;
+    const x = 120 + 72 * Math.sin(a), y = 120 - 72 * Math.cos(a);
+    return `<span class="wsym" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;color:${inks[i]};font-size:${n > 11 ? 12 : 18}px">${t}</span>`;
+  }).join('');
+  const el = spinEl();
+  el.innerHTML = `<div class="spinmodal">
+    <h2>${title}</h2>
+    <div class="wheelwrap" id="wheelwrap">
+      <svg class="spinner" viewBox="0 0 100 100" width="240" height="240" aria-hidden="true">${wheelSVG(n, fills)}</svg>
+      ${labelsHTML}
+      <div class="pointer"></div>
+    </div>
+    <div class="spinres" id="spinres">Spinning…</div>
+    <div class="row"><button class="btn" onclick="closeWheel()">Continue</button></div>
+  </div>`;
+  el.style.display = 'flex';
+  const spinner = el.querySelector('.spinner');
+  setTimeout(() => { spinner.style.transform = `rotate(${R}deg)`; }, 60);
+  setTimeout(() => {
+    const w = document.getElementById('wheelwrap'), r = document.getElementById('spinres');
+    if (w) w.classList.add('done');
+    if (r) r.innerHTML = resultHTML;
+  }, 3100);
+}
+function queueWheels(){
+  const any = ['wheel', 'rankwheel', 'handwheel'].some(k => S.owned.includes(k));
+  FX.spinQueue = any ? [spinAll] : [];
+}
+function runSpinQueue(){
+  if (FX.spinQueue && FX.spinQueue.length) FX.spinQueue.shift()();
+}
+function spinSuit(){
+  if (S.phase !== 'play' || !S.owned.includes('wheel') || S.used.includes('wheel')) return;
+  const suit = Math.floor(Math.random() * 4);
+  S.used.push('wheel');
+  S.wheel = {suit, bonus: S.round};
+  spinWheel('Suit Roulette', ['♠','♥','♦','♣'], [0,1,2,3].map(() => CARD_FACE), ['#111','#d9403f','#e08a00','#1e6b2e'], suit,
+    `${suitChip(suit)} for the rest of this round<br><span class="muted">Each scoring ${SUIT_NAME[suit].slice(0, -1)} card adds ${S.round} points.</span>`);
+  render();
+}
+function spinRank(){
+  if (S.phase !== 'play' || !S.owned.includes('rankwheel') || S.used.includes('rankwheel')) return;
+  const rank = 2 + Math.floor(Math.random() * 13);
+  S.used.push('rankwheel');
+  S.rankWheel = {rank, bonus: 2 * S.round};
+  const idx = rank - 2;
+  spinWheel('Rank Roulette', RANK_L, RANK_L.map(() => CARD_FACE), RANK_L.map(() => '#222'), idx,
+    `<b>${RANK_L[idx]}</b> for the rest of this round<br><span class="muted">Each scoring ${RANK_L[idx]} adds ${2 * S.round} points.</span>`);
+  render();
+}
+function spinHand(){
+  if (S.phase !== 'play' || !S.owned.includes('handwheel') || S.used.includes('handwheel')) return;
+  const idx = Math.floor(Math.random() * HAND_LIST.length);
+  const pts = HAND_LIST[idx];
+  S.used.push('handwheel');
+  S.handWheel = {pts, mult: 1.5};
+  spinWheel('Hand Roulette', HAND_LIST.map(p => HAND_SHORT[p]), HAND_LIST.map(() => CARD_FACE), HAND_LIST.map(() => '#222'), idx,
+    `<b>${HAND[pts]}</b> scores 1.5 times for the rest of this round.`);
+  render();
+}
+// All three wheels at once: three reels that stop one after another
+const WHEEL_NAME = {wheel: 'Suit Roulette', rankwheel: 'Rank Roulette', handwheel: 'Hand Roulette'};
+// One reel per wheel the player owns: a single reel for one wheel, three for all three
+function spinAll(){
+  const ids = ['wheel', 'rankwheel', 'handwheel'].filter(k => S.owned.includes(k));
+  if (S.phase !== 'play' || !ids.length || ids.some(k => S.used.includes(k))) return;
+  const reels = [], results = [];
+  if (ids.includes('wheel')){
+    const pool = S.spots.suit;
+    const si = pool[Math.floor(Math.random() * pool.length)];
+    S.used.push('wheel');
+    S.wheel = {suit: si, bonus: S.round};
+    reels.push({kind: 'suit', pool, vals: pool.map(i => SPOT_LABEL.suit[i]), final: SPOT_LABEL.suit[si], finalColor: SUIT_INK_C[si]});
+    results.push(`${suitChip(si)} +${S.round} each`);
+  }
+  if (ids.includes('rankwheel')){
+    const pool = S.spots.rank;
+    const ri = pool[Math.floor(Math.random() * pool.length)];
+    S.used.push('rankwheel');
+    S.rankWheel = {rank: ri + 2, bonus: 2 * S.round};
+    reels.push({kind: 'rank', pool, vals: pool.map(i => RANK_L[i]), final: RANK_L[ri]});
+    results.push(`<b>${RANK_L[ri]}</b> +${2 * S.round} each`);
+  }
+  if (ids.includes('handwheel')){
+    const pool = S.spots.hand;
+    const hi = pool[Math.floor(Math.random() * pool.length)];
+    S.used.push('handwheel');
+    S.handWheel = {pts: HAND_LIST[hi], mult: 1.5};
+    reels.push({kind: 'hand', pool, vals: pool.map(i => SPOT_LABEL.hand[i]), final: SPOT_LABEL.hand[hi]});
+    results.push(`<b>${HAND[HAND_LIST[hi]]}</b> ×1.5`);
+  }
+  const title = ids.length === 1 ? WHEEL_NAME[ids[0]] : 'Combined Roulette';
+  const el = spinEl();
+  el.innerHTML = `<div class="spinmodal">
+    <h2>${title}</h2>
+    <div class="reels">${reels.map((_, i) => `<div class="reel" id="reel${i}">?</div>`).join('')}</div>
+    <div class="spinres" id="spinres">Spinning…</div>
+    <div class="row"><button class="btn" onclick="closeWheel()">Continue</button></div>
+  </div>`;
+  el.style.display = 'flex';
+  reels.forEach((r, i) => {
+    const node = document.getElementById('reel' + i);
+    const iv = setInterval(() => {
+      const k = Math.floor(Math.random() * r.vals.length);
+      node.textContent = r.vals[k];
+      if (r.kind === 'suit') node.style.color = SUIT_INK_C[r.pool[k]];
+    }, 70);
+    setTimeout(() => {
+      clearInterval(iv);
+      node.textContent = r.final;
+      if (r.kind === 'suit') node.style.color = r.finalColor;
+      if (i === reels.length - 1){
+        const s = document.getElementById('spinres');
+        if (s) s.innerHTML = results.join(' &nbsp;·&nbsp; ') + ' <span class="muted">for this round</span>';
+      }
+    }, 1100 + i * 800);
+  });
+  render();
+}
+
+
+const SUIT_FILL = ['#111', '#d9403f', '#e08a00', '#1e6b2e'];
+function spinEl(){
+  let el = document.getElementById('spin');
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'spin';
+    document.body.appendChild(el);
+  }
+  return el;
+}
+function closeWheel(){
+  const el = document.getElementById('spin');
+  if (el) el.style.display = 'none';
+  runSpinQueue();
+}
+
 // ---------- Render ----------
 function render(){
   const target = targetFor(S.round);
@@ -1063,6 +1413,8 @@ function render(){
   }
   const sb = document.getElementById('soundBtn');
   if (sb){ sb.innerHTML = soundIcon(S.sound); sb.title = S.sound ? 'Sound on' : 'Sound muted'; sb.setAttribute('aria-label', sb.title); }
+  const spinOpen = document.getElementById('spin') && document.getElementById('spin').style.display === 'flex';
+  if (!spinOpen && FX.spinQueue && FX.spinQueue.length) runSpinQueue();
   saveRun();
 }
 
@@ -1171,7 +1523,7 @@ const TUT_STEPS = [
    stage: '<div class="tut-row"><div class="mini suit-1 tut-score"><div class="mr">7</div><div class="ms">♥</div></div><div class="mini suit-0 tut-score" style="animation-delay:.3s"><div class="mr">7</div><div class="ms">♠</div></div><div class="mini suit-2 dim"><div class="mr">2</div><div class="ms">♦</div></div><div class="tut-pop">Pair +26 pts</div></div>'},
   {title: 'Badge Shop', text: 'Clear a round and the extra points become bonus points. Spend them in the Badge Shop. Points you do not spend are lost.',
    stage: '<div class="tut-shop"><div class="tut-bonus">+40 pts Bonus</div><div class="tut-item">Pocket Change · 50 points</div></div>'},
-  {title: 'Jokers', text: 'A Joker is a wildcard worth 0 points. Drawing one banks it for later. Drawing a second Joker while one is banked loses both.',
+  {title: 'Jokers', text: 'A Joker is a wildcard. It counts as the best card it can be for your hand. Drawing one banks it for later. Drawing a second Joker while one is banked loses both.',
    stage: '<div class="tut-stack"><div class="flash gold tut-f1">Joker banked! Use it as a wildcard.</div><div class="flash red tut-f2">Banked Joker lost!</div></div>'}
 ];
 
