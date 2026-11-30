@@ -164,7 +164,8 @@ table.hs tr.on td{background:var(--accent);color:#222;font-weight:700}
 .roundfx{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:-4px 0 10px}
 .fxchip{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:#14603a;border:1px solid #2c7a4d;color:var(--ink)}
 .rbonus{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:-4px 0 10px}
-.rb{background:var(--card);color:#222;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px}
+.rb{background:var(--card);color:#222;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.resline{margin:6px 0;font-size:16px;line-height:1.4}
 .pilegrid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
 .pilegrid .mini{width:52px;height:72px}
 .pilegrid .mini .mr{font-size:20px}
@@ -1307,14 +1308,6 @@ function spinAll(){
   const ids = ['wheel', 'rankwheel', 'handwheel'].filter(k => S.owned.includes(k));
   if (S.phase !== 'play' || !ids.length || ids.some(k => S.used.includes(k))) return;
   const reels = [], results = [];
-  if (ids.includes('wheel')){
-    const pool = S.spots.suit;
-    const si = pool[Math.floor(Math.random() * pool.length)];
-    S.used.push('wheel');
-    S.wheel = {suit: si, bonus: S.round};
-    reels.push({kind: 'suit', pool, vals: pool.map(i => SPOT_LABEL.suit[i]), final: SPOT_LABEL.suit[si], finalColor: SUIT_INK_C[si]});
-    results.push(`${suitChip(si)} +${S.round} each`);
-  }
   if (ids.includes('rankwheel')){
     const pool = S.spots.rank;
     const ri = pool[Math.floor(Math.random() * pool.length)];
@@ -1331,6 +1324,14 @@ function spinAll(){
     reels.push({kind: 'hand', pool, vals: pool.map(i => SPOT_LABEL.hand[i]), final: SPOT_LABEL.hand[hi]});
     results.push(`<b>${HAND[HAND_LIST[hi]]}</b> ×1.5`);
   }
+  if (ids.includes('wheel')){
+    const pool = S.spots.suit;
+    const si = pool[Math.floor(Math.random() * pool.length)];
+    S.used.push('wheel');
+    S.wheel = {suit: si, bonus: S.round};
+    reels.push({kind: 'suit', pool, vals: pool.map(i => SPOT_LABEL.suit[i]), final: SPOT_LABEL.suit[si], finalColor: SUIT_INK_C[si]});
+    results.push(`${suitChip(si)} +${S.round} each`);
+  }
   const title = ids.length === 1 ? WHEEL_NAME[ids[0]] : 'Combined Roulette';
   const el = spinEl();
   el.innerHTML = `<div class="spinmodal">
@@ -1346,14 +1347,16 @@ function spinAll(){
       const k = Math.floor(Math.random() * r.vals.length);
       node.textContent = r.vals[k];
       if (r.kind === 'suit') node.style.color = SUIT_INK_C[r.pool[k]];
+      tone(700 + Math.random() * 300, 0.03, 'square', 0.04);
     }, 70);
     setTimeout(() => {
       clearInterval(iv);
+      tone(260, 0.12, 'triangle', 0.15);
       node.textContent = r.final;
       if (r.kind === 'suit') node.style.color = r.finalColor;
       if (i === reels.length - 1){
         const s = document.getElementById('spinres');
-        if (s) s.innerHTML = results.join(' &nbsp;·&nbsp; ') + ' <span class="muted">for this round</span>';
+        if (s) s.innerHTML = results.map(x => `<div class="resline">${x}</div>`).join('') + '<div class="muted">for this round</div>';
       }
     }, 1100 + i * 800);
   });
