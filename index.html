@@ -286,6 +286,9 @@ td{padding:5px 2px;border-bottom:1px solid var(--line)}
 .cartbar .btn{min-height:44px}
 .cartl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .clr{min-height:36px;padding:6px 10px;font-size:13px}
+.left{font-size:14px;color:var(--muted)}
+.left b{color:var(--ink)}
+.left.over b{color:#ff8a80}
 </style>
 </head>
 <body>
@@ -1095,7 +1098,7 @@ function shopHTML(){
       <div class="muted">Donated to Orphans: ${left}${PVS}</div>
     </details>
     <div class="cartbar">
-      <div class="cartl"><span class="muted">Total</span> <b>${total}${PVS}</b>
+      <div class="cartl"><span class="muted">Total</span> <b>${total}${PVS}</b> <span class="left${left < 0 ? ' over' : ''}">Left <b>${left}${PVS}</b></span>
         <button class="btn ghost clr" ${total ? '' : 'disabled'} onclick="cartClear()">Clear all</button></div>
       <button class="btn" ${left >= 0 ? '' : 'disabled'} onclick="confirmAndNext()">${total ? 'Buy & continue' : 'Next round'}</button>
     </div>`;
