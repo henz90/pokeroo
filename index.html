@@ -422,16 +422,33 @@ function cardValue(c){
   return c.rank;
 }
 
+// Each run gets a seed from the browser's cryptographic random source.
+// The game draws from a seeded generator (mulberry32), so a run can be replayed from its seed.
+function newSeed(){
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return a[0];
+}
+function rng(){
+  let t = (S.rng = (S.rng + 0x6D2B79F5) | 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
 function shuffle(a){
   for (let i = a.length - 1; i > 0; i--){
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
 }
 
 // ---------- State ----------
+function newSeedSafe(){
+  try{ return newSeed(); }catch(e){ return (Date.now() ^ 0x5bd1e995) >>> 0; }
+}
 function fresh(){
+  const seed = newSeedSafe();
   return {
     round: 1, survived: 0, bonus: 0, owned: [],
     deck: [], hand: [], discard: [], banked: null,
@@ -439,13 +456,14 @@ function fresh(){
     doubleOn: false, used: [], selected: [], useJoker: false,
     phase: 'play', msg: '', sort: 'rank', flash: null,
     lastResult: null, sound: true, cart: {}, scoreSaved: false, roundHands: 0,
-    premium: [], sale: null, rerolled: false,
+    seed, rng: seed,
+    premium: [], sale: null, rerolled: false, saleSold: false,
     spots: {suit: [0,1,2,3], rank: [0,1,2,3,4,5,6,7,8,9,10,11,12], hand: [0,1,2,3,4,5,6,7,8,9,10]},
     picks: {suit: [], rank: [], hand: []},
     stats: {bestHand: null, bestPlay: 0, handsPlayed: 0, bought: [], totalPts: 0}
   };
 }
-const PREMIUM_COST = 250;   // Premium Sale price
+const PREMIUM_COST = 250;   // Premium Card price
 const PREM_N = 10;
           // each scoring Premium card adds this many points
 let S = fresh();
@@ -494,7 +512,7 @@ function matchedCards(cs, pts){
 function applyPremium(){ ALL.forEach(c => { c.premium = S.premium.includes(c.id); }); }
 function pickSale(){
   const pool = ALL.filter(c => !S.premium.includes(c.id));
-  return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : null;
+  return pool.length ? pool[Math.floor(rng() * pool.length)].id : null;
 }
 function bestPlay(sel, wild){
   const best = {total: 0, pts: 0, name: null, ids: new Set(), joker: false, size: 0, rep: null, chips: 0, mult: 1, last: 1};
@@ -788,6 +806,7 @@ function endRound(){
     S.lastResult = 'cleared';
     S.sale = pickSale();
     S.rerolled = false;
+    S.saleSold = false;
     S.owned = S.owned.filter(k => k === 'pocket' || k === 'double' || k === 'triple' || k === 'quad'); // other bonuses reset each shop
     SFX.win();
     buzz([80, 60, 80]);
@@ -1065,6 +1084,7 @@ function buyCart(){
   if (S.cart.premium && S.sale !== null){
     S.bonus -= PREMIUM_COST;
     S.premium.push(S.sale);
+    S.saleSold = true;
     buzz([60, 40, 60]);
     S.sale = null;
   }
@@ -1186,7 +1206,7 @@ function miniPremiumHTML(c){
 }
 const REROLL_COST = 500;
 function rerollSale(){
-  if (S.sale === null || S.rerolled || S.bonus - cartCost() < REROLL_COST) return render();
+  if (S.sale === null || S.rerolled || S.cart.premium || S.bonus - cartCost() < REROLL_COST) return render();
   S.bonus -= REROLL_COST;
   S.rerolled = true;
   S.sale = pickSale();
@@ -1194,13 +1214,13 @@ function rerollSale(){
   render();
 }
 function premiumSectionHTML(){
-  if (S.sale === null) return '<p class="muted">Nothing for sale this shop.</p>';
+  if (S.sale === null) return S.saleSold ? '<p class="muted">Premium card purchased this shop.</p>' : '<p class="muted">No Premium card this shop.</p>';
   const c = ALL[S.sale];
   const inCart = !!S.cart.premium;
   const ctl = inCart
     ? `<button class="btn ghost" onclick="cartAdj('premium',-1)">In cart ✓</button>`
     : `<button class="btn" ${cartCost() + PREMIUM_COST > S.bonus ? 'disabled' : ''} onclick="cartAdj('premium',1)">Buy ${PREMIUM_COST}${PVS}</button>`;
-  const reroll = `<button class="btn ghost" ${S.rerolled || S.bonus - cartCost() < REROLL_COST ? 'disabled' : ''} onclick="rerollSale()">Reroll ${REROLL_COST}${PVS}${S.rerolled ? ' · used' : ''}</button>`;
+  const reroll = `<button class="btn ghost" ${S.rerolled || S.cart.premium || S.bonus - cartCost() < REROLL_COST ? 'disabled' : ''} onclick="rerollSale()">Reroll ${REROLL_COST}${PVS}${S.rerolled ? ' · used' : ''}</button>`;
   return `<div class="premcol">
     <div class="salecard big">${miniPremiumHTML(c)}</div>
     ${reroll}
@@ -1217,7 +1237,7 @@ function shopHTML(){
   const tabs = GROUPS.map(g => {
     const n = ITEMS.filter(i => BADGE[i.key] === g.key && (!DOWN_KEYS.includes(i.key) || i.key === downRow())).length;
     return `<button class="tab ${SHOP_TAB === g.key ? 'on' : ''}" onclick="setTab('${g.key}')">${TAB_LABEL[g.key]} <span class="tabn">${n}</span></button>`;
-  }).join('') + `<button class="tab ${SHOP_TAB === 'premium' ? 'on' : ''}" onclick="setTab('premium')">Premium Sale <span class="tabn">${S.sale !== null ? 1 : 0}</span></button>`;
+  }).join('') + `<button class="tab ${SHOP_TAB === 'premium' ? 'on' : ''}" onclick="setTab('premium')">Premium Card <span class="tabn">${S.sale !== null ? 1 : 0}</span></button>`;
   const items = ITEMS.filter(i => BADGE[i.key] === SHOP_TAB && (!DOWN_KEYS.includes(i.key) || i.key === downRow()));
   const list = SHOP_TAB === 'premium' ? premiumSectionHTML() : (items.map(shopRow).join('') || '<p class="muted">Nothing here right now.</p>');
   const lines = ITEMS.filter(i => cartQty(i.key) > 0)
@@ -1270,6 +1290,7 @@ function overHTML(){
     <p>You fell short in round ${S.round}: ${S.score}${PVS}/${targetFor(S.round)}${PVS}.</p>
     <table class="sum">
       <tr><td>Rounds survived</td><td style="text-align:right"><b>${S.survived}</b></td></tr>
+      <tr><td>Run seed</td><td style="text-align:right"><code>${(S.seed >>> 0).toString(16).padStart(8, '0')}</code></td></tr>
       <tr><td>Total points</td><td style="text-align:right"><b>${st.totalPts}${PVS}</b></td></tr>
       <tr><td>Best hand</td><td style="text-align:right">${bestCell}</td></tr>
       <tr><td>Hands played</td><td style="text-align:right">${st.handsPlayed}</td></tr>
@@ -1426,7 +1447,7 @@ function runSpinQueue(){
 }
 function spinSuit(){
   if (S.phase !== 'play' || !S.owned.includes('wheel') || S.used.includes('wheel')) return;
-  const suit = Math.floor(Math.random() * 4);
+  const suit = Math.floor(rng() * 4);
   S.used.push('wheel');
   S.wheel = {suit, bonus: S.round};
   spinWheel('Suit Roulette', ['♠','♥','♦','♣'], [0,1,2,3].map(() => CARD_FACE), ['#111','#d9403f','#e08a00','#1e6b2e'], suit,
@@ -1435,7 +1456,7 @@ function spinSuit(){
 }
 function spinRank(){
   if (S.phase !== 'play' || !S.owned.includes('rankwheel') || S.used.includes('rankwheel')) return;
-  const rank = 2 + Math.floor(Math.random() * 13);
+  const rank = 2 + Math.floor(rng() * 13);
   S.used.push('rankwheel');
   S.rankWheel = {rank, bonus: 2 * S.round};
   const idx = rank - 2;
@@ -1445,7 +1466,7 @@ function spinRank(){
 }
 function spinHand(){
   if (S.phase !== 'play' || !S.owned.includes('handwheel') || S.used.includes('handwheel')) return;
-  const idx = Math.floor(Math.random() * HAND_LIST.length);
+  const idx = Math.floor(rng() * HAND_LIST.length);
   const pts = HAND_LIST[idx];
   S.used.push('handwheel');
   S.handWheel = {pts, mult: 1.5};
@@ -1462,7 +1483,7 @@ function spinAll(){
   const reels = [], results = [];
   if (ids.includes('rankwheel')){
     const pool = S.spots.rank;
-    const ri = pool[Math.floor(Math.random() * pool.length)];
+    const ri = pool[Math.floor(rng() * pool.length)];
     S.used.push('rankwheel');
     S.rankWheel = {rank: ri + 2, bonus: 2 * S.round};
     reels.push({kind: 'rank', pool, vals: pool.map(i => RANK_L[i]), final: RANK_L[ri]});
@@ -1470,7 +1491,7 @@ function spinAll(){
   }
   if (ids.includes('handwheel')){
     const pool = S.spots.hand;
-    const hi = pool[Math.floor(Math.random() * pool.length)];
+    const hi = pool[Math.floor(rng() * pool.length)];
     S.used.push('handwheel');
     S.handWheel = {pts: HAND_LIST[hi], mult: 1.5};
     reels.push({kind: 'hand', pool, vals: pool.map(i => SPOT_LABEL.hand[i]), final: SPOT_LABEL.hand[hi]});
@@ -1478,7 +1499,7 @@ function spinAll(){
   }
   if (ids.includes('wheel')){
     const pool = S.spots.suit;
-    const si = pool[Math.floor(Math.random() * pool.length)];
+    const si = pool[Math.floor(rng() * pool.length)];
     S.used.push('wheel');
     S.wheel = {suit: si, bonus: S.round};
     reels.push({kind: 'suit', pool, vals: pool.map(i => SPOT_LABEL.suit[i]), final: SPOT_LABEL.suit[si], finalColor: SUIT_INK_C[si]});
@@ -1706,7 +1727,7 @@ const TUT_STEPS = [
    stage: '<div class="tut-shop"><div class="tut-bonus">+40 pts</div><div class="tut-item">Pocket Change · 50 pts</div></div>'},
   {title: 'Multipliers', text: 'Double, Triple and Quad Down multiply one hand. Run It Twice doubles your first hand of each round. A Hand Roulette can multiply a hand that matches its spin. These stack.',
    stage: '<div class="tut-counters"><div class="counter tut-glow"><div class="num">×2</div><div class="lbl">First hand</div></div><div class="counter disc tut-glow2"><div class="num">×4</div><div class="lbl">Quad Down</div></div></div>'},
-  {title: 'Premium Sale', text: 'Each shop offers one random card as Premium. Buy it for 250 pts and it stays Premium for the rest of the run. Each Premium card that scores adds 10 pts. You can reroll the offer once per shop for 500 pts.',
+  {title: 'Premium Card', text: 'Each shop offers one random card as Premium. Buy it for 250 pts and it stays Premium for the rest of the run. Each Premium card that scores adds 10 pts. You can reroll the offer once per shop for 500 pts.',
    stage: '<div class="tut-row"><div class="mini premium suit-0"><div class="mr">A</div><div class="ms">♠</div></div></div>'}
 ];
 
