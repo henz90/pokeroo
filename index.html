@@ -510,8 +510,8 @@ function matchedCards(cs, pts){
 // and keeps the one with the highest total: hand points plus the value of the matching cards.
 // Premium cards are kept for the rest of the run, so the flag is re-applied to the deck each round
 function applyPremium(){ ALL.forEach(c => { c.premium = S.premium.includes(c.id); }); }
-function pickSale(){
-  const pool = ALL.filter(c => !S.premium.includes(c.id));
+function pickSale(exclude = null){
+  const pool = ALL.filter(c => !S.premium.includes(c.id) && c.id !== exclude);
   return pool.length ? pool[Math.floor(rng() * pool.length)].id : null;
 }
 function bestPlay(sel, wild){
@@ -1209,7 +1209,7 @@ function rerollSale(){
   if (S.sale === null || S.rerolled || S.cart.premium || S.bonus - cartCost() < REROLL_COST) return render();
   S.bonus -= REROLL_COST;
   S.rerolled = true;
-  S.sale = pickSale();
+  S.sale = pickSale(S.sale);
   delete S.cart.premium;
   render();
 }
