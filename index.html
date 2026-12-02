@@ -326,6 +326,17 @@ td{padding:5px 2px;border-bottom:1px solid var(--line)}
 .card.premium,.mini.premium{overflow:hidden}
 .card.premium::before,.mini.premium::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%);transform:translateX(-120%);mix-blend-mode:overlay;animation:premSweep 4.2s ease-in-out infinite}
 @keyframes premSweep{0%,30%{transform:translateX(-120%)}70%,100%{transform:translateX(120%)}}
+
+/* High score screen: centred */
+.hsc{text-align:center}
+.hsc table.hs{margin:0 auto;max-width:440px}
+.hstabs{display:flex;gap:8px;justify-content:center;margin:8px auto 10px;max-width:440px}
+.hstabs .tab{flex:1}
+
+/* Joker rank: JK I / JK II fits the card's rank slot */
+.jokercard .rk{font-size:calc(var(--cw)*.27)}
+.salecard.big .mini.jokercard .mr{font-size:22px}
+.mini.jokercard .mr{font-size:12px}
 </style>
 </head>
 <body>
@@ -480,9 +491,9 @@ function matchedCards(cs, pts){
 // Tries every subset of the selected cards (with the Joker optionally as a wildcard)
 // and keeps the one with the highest total: hand points plus the value of the matching cards.
 // Premium cards are kept for the rest of the run, so the flag is re-applied to the deck each round
-function applyPremium(){ ALL.forEach(c => { c.premium = !c.joker && S.premium.includes(c.id); }); }
+function applyPremium(){ ALL.forEach(c => { c.premium = S.premium.includes(c.id); }); }
 function pickSale(){
-  const pool = ALL.filter(c => !c.joker && !S.premium.includes(c.id));
+  const pool = ALL.filter(c => !S.premium.includes(c.id));
   return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : null;
 }
 function bestPlay(sel, wild){
@@ -498,7 +509,8 @@ function bestPlay(sel, wild){
         const cs = rep ? [...base, rep] : base;
         const pts = scoreCards(cs);
         const m = matchedCards(cs, pts);
-        const chips = m.reduce((a, c) => a + cardValue(c) + wheelBonus(c) + (c.premium ? PREM_N : 0), 0);
+        const wildPrem = !!(S.banked && S.banked.premium);
+        const chips = m.reduce((a, c) => a + cardValue(c) + wheelBonus(c) + ((c.premium || (c === rep && wildPrem)) ? PREM_N : 0), 0);
         const hm = S.handWheel && pts === S.handWheel.pts ? S.handWheel.mult : 1;
         const last = S.roundHands === 0 && S.owned.includes('twice') && !S.used.includes('twice') ? 2 : 1;
         const dn = S.doubleOn && downKey() ? DOWN_MULT[downKey()] : 1;
@@ -894,10 +906,12 @@ function cardHTML(c){
   </button>`;
 }
 
+function jokerLabel(c){ return c && c.id === 53 ? 'JK II' : 'JK I'; }
 function jokerHTML(){
   const sc = PLAY && PLAY.joker;
-  return `<button class="card jokercard ${S.useJoker ? 'sel' : ''} ${sc ? 'scoring' : ''}" onclick="toggleJoker()">
-    <div class="rk">JK</div>
+  const pr = S.banked && S.banked.premium ? 'premium' : '';
+  return `<button class="card jokercard ${pr} ${S.useJoker ? 'sel' : ''} ${sc ? 'scoring' : ''}" onclick="toggleJoker()">
+    <div class="rk">${jokerLabel(S.banked || ALL[52])}</div>
     <div class="big"><svg viewBox="0 0 64 64" width="56" height="56"><path d="M12 44 L6 22 L20 32 L32 10 L44 32 L58 22 L52 44 Z" fill="#6a2bb0"/><rect x="12" y="44" width="40" height="8" rx="3" fill="#f2b84b"/><circle cx="6" cy="22" r="4" fill="#f2b84b"/><circle cx="32" cy="10" r="4" fill="#f2b84b"/><circle cx="58" cy="22" r="4" fill="#f2b84b"/></svg></div>
   </button>`;
 }
@@ -1163,14 +1177,16 @@ function chipsHTML(points){
 }
 function cardName(id){
   const c = ALL[id];
+  if (c.joker) return jokerLabel(c);
   return `${LABEL[c.rank] || c.rank}${SUIT[c.suit]}`;
 }
 function miniPremiumHTML(c){
+  if (c.joker) return `<div class="mini premium jokercard"><div class="mr">${jokerLabel(c)}</div><div class="ms"><svg viewBox="0 0 64 64" width="24" height="24"><path d="M12 44 L6 22 L20 32 L32 10 L44 32 L58 22 L52 44 Z" fill="#6a2bb0"/><rect x="12" y="44" width="40" height="8" rx="3" fill="#f2b84b"/><circle cx="6" cy="22" r="4" fill="#f2b84b"/><circle cx="32" cy="10" r="4" fill="#f2b84b"/><circle cx="58" cy="22" r="4" fill="#f2b84b"/></svg></div></div>`;
   return `<div class="mini premium suit-${c.suit}"><div class="mr">${LABEL[c.rank] || c.rank}</div><div class="ms">${SUIT[c.suit]}</div></div>`;
 }
 const REROLL_COST = 500;
 function rerollSale(){
-  if (S.sale === null || S.rerolled || S.bonus < REROLL_COST) return render();
+  if (S.sale === null || S.rerolled || S.bonus - cartCost() < REROLL_COST) return render();
   S.bonus -= REROLL_COST;
   S.rerolled = true;
   S.sale = pickSale();
@@ -1184,7 +1200,7 @@ function premiumSectionHTML(){
   const ctl = inCart
     ? `<button class="btn ghost" onclick="cartAdj('premium',-1)">In cart ✓</button>`
     : `<button class="btn" ${cartCost() + PREMIUM_COST > S.bonus ? 'disabled' : ''} onclick="cartAdj('premium',1)">Buy ${PREMIUM_COST}${PVS}</button>`;
-  const reroll = `<button class="btn ghost" ${S.rerolled || S.bonus < REROLL_COST ? 'disabled' : ''} onclick="rerollSale()">Reroll ${REROLL_COST}${PVS}${S.rerolled ? ' · used' : ''}</button>`;
+  const reroll = `<button class="btn ghost" ${S.rerolled || S.bonus - cartCost() < REROLL_COST ? 'disabled' : ''} onclick="rerollSale()">Reroll ${REROLL_COST}${PVS}${S.rerolled ? ' · used' : ''}</button>`;
   return `<div class="premcol">
     <div class="salecard big">${miniPremiumHTML(c)}</div>
     ${reroll}
@@ -1573,20 +1589,32 @@ let HL_SCORE = -1;
 const SB_URL = 'https://xrwhaqfjykldvhekkzxe.supabase.co';
 const SB_KEY = 'sb_publishable_inQgugLkWaG3kHOBDcIdHg_dC7hw_pq';
 const SB_HEADERS = { apikey: SB_KEY, 'Content-Type': 'application/json' };
-let SCORES = [];            // cached top 10, from Supabase when reachable
+let SCORES_ALL = [];        // top 10 of all time
+let SCORES_WEEK = [];       // top 10 from the last 7 days
+let HS_TAB = 'week';        // which tab is showing: 'week' or 'all'
+let SCORES = [];            // the list currently shown (kept for older code paths)
 let SCORES_ONLINE = null;   // null = not checked yet, false = using this device's scores
 function loadLocalScores(){
   try{ return JSON.parse(localStorage.getItem(HS_KEY)) || []; }catch(e){ return []; }
 }
-function loadScores(){ return SCORES; }
+function loadScores(){ return HS_TAB === 'week' ? SCORES_WEEK : SCORES_ALL; }
+function setHsTab(t){ HS_TAB = t; render(); }
 async function refreshScores(){
+  const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
   try{
-    const r = await fetch(`${SB_URL}/rest/v1/highscores?select=name,round,pts&order=round.desc,pts.desc&limit=10`, { headers: SB_HEADERS });
-    if (!r.ok) throw new Error(String(r.status));
-    SCORES = await r.json();
+    const base = `${SB_URL}/rest/v1/highscores?select=name,round,pts&order=round.desc,pts.desc&limit=10`;
+    const [all, week] = await Promise.all([
+      fetch(base, {headers: SB_HEADERS}),
+      fetch(`${base}&created_at=gte.${encodeURIComponent(since)}`, {headers: SB_HEADERS})
+    ]);
+    if (!all.ok || !week.ok) throw new Error('scores');
+    SCORES_ALL = await all.json();
+    SCORES_WEEK = await week.json();
     SCORES_ONLINE = true;
   }catch(e){
-    SCORES = loadLocalScores();
+    const local = loadLocalScores();
+    SCORES_ALL = local;
+    SCORES_WEEK = local.filter(e => e.at && e.at >= Date.now() - 7 * 24 * 3600 * 1000);
     SCORES_ONLINE = false;
   }
   render();
@@ -1600,7 +1628,7 @@ function beatsScore(list, round, pts){
   return round > last.round || (round === last.round && pts > last.pts);
 }
 function needsEntry(){
-  return S.phase === 'over' && !S.scoreSaved && beatsScore(loadScores(), S.round, S.stats.totalPts);
+  return S.phase === 'over' && !S.scoreSaved && beatsScore(SCORES_ALL, S.round, S.stats.totalPts);
 }
 function hsInput(el){
   el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
@@ -1613,7 +1641,7 @@ async function saveScore(){
   if (name.length < 3 || S.scoreSaved) return;
   S.scoreSaved = true;
   const pts = S.stats.totalPts;
-  const entry = {name, round: S.round, pts};
+  const entry = {name, round: S.round, pts, at: Date.now()};
   let ok = false;
   try{
     const r = await fetch(`${SB_URL}/rest/v1/highscores`, {
@@ -1628,11 +1656,14 @@ async function saveScore(){
     storeScores(list.slice(0, 10));
   }
   await refreshScores();
-  HL_SCORE = SCORES.findIndex(e => e.name === name && e.round === S.round && e.pts === pts);
+  HL_SCORE = SCORES_ALL.findIndex(e => e.name === name && e.round === S.round && e.pts === pts);
   render();
 }
 function openScores(){ SHOW_SCORES = true; render(); refreshScores(); }
 function closeScores(){ SHOW_SCORES = false; HL_SCORE = -1; render(); }
+function hsTabs(){
+  return `<div class="hstabs"><button class="tab ${HS_TAB === 'week' ? 'on' : ''}" onclick="setHsTab('week')">Weekly</button><button class="tab ${HS_TAB === 'all' ? 'on' : ''}" onclick="setHsTab('all')">All time</button></div>`;
+}
 function scoresTable(){
   const list = loadScores();
   if (SCORES_ONLINE === null) return '<p class="muted">Loading scores…</p>';
@@ -1642,7 +1673,7 @@ function scoresTable(){
   return `${note}<table class="hs"><tr><td>#</td><td>Name</td><td>Round</td><td>Points</td></tr>${rows}</table>`;
 }
 function scoresModalHTML(){
-  return `<h2>High Scores</h2>${scoresTable()}<div class="row"><button class="btn" onclick="closeScores()">Close</button></div>`;
+  return `<div class="hsc"><h2>High Scores</h2>${hsTabs()}${scoresTable()}<div class="row"><button class="btn" onclick="closeScores()">Close</button></div></div>`;
 }
 
 // ---------- Menu ----------
@@ -1675,8 +1706,6 @@ const TUT_STEPS = [
    stage: '<div class="tut-shop"><div class="tut-bonus">+40 pts</div><div class="tut-item">Pocket Change · 50 pts</div></div>'},
   {title: 'Multipliers', text: 'Double, Triple and Quad Down multiply one hand. Run It Twice doubles your first hand of each round. A Hand Roulette can multiply a hand that matches its spin. These stack.',
    stage: '<div class="tut-counters"><div class="counter tut-glow"><div class="num">×2</div><div class="lbl">First hand</div></div><div class="counter disc tut-glow2"><div class="num">×4</div><div class="lbl">Quad Down</div></div></div>'},
-  {title: 'Roulettes', text: 'Suit, Rank and Hand Roulettes spin at the start of each round. The result adds a bonus for the rest of that round. Remove spots from a roulette in the shop to make its results more predictable.',
-   stage: '<div class="tut-row"><div class="mini suit-1"><div class="mr">Q</div><div class="ms">♥</div></div><div class="mini suit-2"><div class="mr">K</div><div class="ms">♦</div></div><div class="mini suit-3"><div class="mr">A</div><div class="ms">♣</div></div></div>'},
   {title: 'Premium Sale', text: 'Each shop offers one random card as Premium. Buy it for 250 pts and it stays Premium for the rest of the run. Each Premium card that scores adds 10 pts. You can reroll the offer once per shop for 500 pts.',
    stage: '<div class="tut-row"><div class="mini premium suit-0"><div class="mr">A</div><div class="ms">♠</div></div></div>'}
 ];
