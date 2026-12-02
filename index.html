@@ -545,6 +545,10 @@ function currentPlay(){
 
 // ---------- Sound (generated in the browser, no files) ----------
 let audio = null;
+// Haptics: short vibrations on phones that support them; silently ignored elsewhere
+function buzz(pattern){
+  try{ if (navigator.vibrate) navigator.vibrate(pattern); }catch(e){}
+}
 function tone(freq, dur = 0.15, type = 'sine', vol = 0.12, when = 0){
   if (!S.sound) return;
   try{
@@ -741,6 +745,7 @@ function playHand(){
   S.flash = null; // Joker banners last until the next hand is played
 
   FX.score = {prev, total, name: play.name, doubled, runTwice: play.last > 1};
+  buzz(play.last > 1 ? [40, 60, 40] : total >= 100 ? 30 : 12);
   SFX.play();
   drawTo(S.limit);
   if (S.plays === 0) endRound();
@@ -773,8 +778,10 @@ function endRound(){
     S.rerolled = false;
     S.owned = S.owned.filter(k => k === 'pocket' || k === 'double' || k === 'triple' || k === 'quad'); // other bonuses reset each shop
     SFX.win();
+    buzz([80, 60, 80]);
   } else {
     S.phase = 'over';
+    buzz([200]);
     S.lastResult = null;
     SFX.lose();
   }
@@ -1044,6 +1051,7 @@ function buyCart(){
   if (S.cart.premium && S.sale !== null){
     S.bonus -= PREMIUM_COST;
     S.premium.push(S.sale);
+    buzz([60, 40, 60]);
     S.sale = null;
   }
   for (const it of ITEMS){
@@ -1482,6 +1490,7 @@ function spinAll(){
       tone(260, 0.12, 'triangle', 0.15);
       node.textContent = r.final;
       if (r.kind === 'suit') node.style.color = r.finalColor;
+      buzz(40);
       if (i === reels.length - 1){
         const s = document.getElementById('spinres');
         if (s) s.innerHTML = results.map(x => `<div class="resline">${x}</div>`).join('') + '<div class="muted">for this round</div>';
@@ -1650,20 +1659,26 @@ function menuDo(fn){ document.getElementById('menuList').classList.remove('open'
 const TUT_KEY = 'solatro-tutorial-seen';
 let TUT = 0;
 const TUT_STEPS = [
-  {title: 'Poker basics', text: 'A poker hand is a combination of cards. Stronger combinations score more points: a Pair beats High Card, Three of a Kind beats a Pair, and so on up to Royal Flush.',
+  {title: 'Poker basics', text: 'Each hand is made from up to 5 cards. Stronger combinations score more: a Pair beats High Card, Three of a Kind beats a Pair, and so on up to Five of a Kind.',
    stage: '<div class="tut-ladder"><span>High Card</span><span style="animation-delay:.6s">Pair</span><span style="animation-delay:1.2s">Three of a Kind</span><span style="animation-delay:1.8s">Straight</span><span style="animation-delay:2.4s">Flush</span></div>'},
-  {title: 'Goal', text: 'Each round has a target. Play hands to build your score past it. Points above the target become bonus points for the shop.',
+  {title: 'Goal', text: 'Each round has a Score target. Play hands to reach it. Points above the target become bonus points for the shop.',
    stage: '<div class="tut-prog"><span></span><div class="tut-ptxt">Score 35 pts / 50 pts</div></div>'},
   {title: 'Select cards', text: 'Tap cards to select up to 5. You can make a hand with fewer than 5 cards: two 8s make a Pair. Selected cards that don\'t make the hand are still played, but add no points.',
    stage: '<div class="tut-row"><div class="mini suit-0"><div class="mr">4</div><div class="ms">♠</div></div><div class="mini suit-1 tut-pick"><div class="mr">K</div><div class="ms">♥</div></div><div class="mini suit-2"><div class="mr">7</div><div class="ms">♦</div></div><div class="mini suit-3"><div class="mr">7</div><div class="ms">♣</div></div></div>'},
-  {title: 'Hands and discards', text: 'Tap Hands left to play your selection. Tap Discards left to throw out the selected cards and draw replacements. You get 3 of each per round.',
+  {title: 'Hands and discards', text: 'Tap Hands left to play your selection. Tap Discards left to throw out the selected cards and draw replacements. You start each round with 3 hands and 3 discards.',
    stage: '<div class="tut-counters"><div class="counter tut-glow"><div class="num">3</div><div class="lbl">Hands left</div></div><div class="counter disc tut-glow2"><div class="num">3</div><div class="lbl">Discards left</div></div></div>'},
-  {title: 'Scoring', text: 'Only cards that make the hand add their value. A Pair of 7s scores 12 for the pair plus 7 + 7, for 26 pts. Unrelated cards add nothing.',
+  {title: 'Scoring', text: 'Only the cards that make the hand add their value. A Pair of 7s scores 12 for the pair plus 7 + 7, for 26 pts. Unrelated cards add nothing.',
    stage: '<div class="tut-row"><div class="mini suit-1 tut-score"><div class="mr">7</div><div class="ms">♥</div></div><div class="mini suit-0 tut-score" style="animation-delay:.3s"><div class="mr">7</div><div class="ms">♠</div></div><div class="mini suit-2 dim"><div class="mr">2</div><div class="ms">♦</div></div><div class="tut-pop">Pair +26 pts</div></div>'},
-  {title: 'Badge Shop', text: 'Clear a round and the extra points become bonus points. Spend them in the Badge Shop. Points you do not spend are lost.',
-   stage: '<div class="tut-shop"><div class="tut-bonus">+40 pts Bonus</div><div class="tut-item">Pocket Change · 50 points</div></div>'},
-  {title: 'Jokers', text: 'A Joker is a wildcard. It counts as the best card it can be for your hand. Drawing one banks it for later. Drawing a second Joker while one is banked loses both.',
-   stage: '<div class="tut-stack"><div class="flash gold tut-f1">Joker banked! Use it as a wildcard.</div><div class="flash red tut-f2">Banked Joker lost!</div></div>'}
+  {title: 'Jokers', text: 'A Joker is a wildcard. It counts as the best card it can be for your hand, and its rank shows in the preview. Drawing one banks it for later. Drawing a second Joker while one is banked loses both.',
+   stage: '<div class="tut-stack"><div class="flash gold tut-f1">Joker banked! Use it as a wildcard.</div><div class="flash red tut-f2">Banked Joker lost!</div></div>'},
+  {title: 'Badges', text: 'Badges are bought in the shop with bonus points. Persistent badges carry over. Once-per-round badges reset each shop. Each-round badges reset each shop too.',
+   stage: '<div class="tut-shop"><div class="tut-bonus">+40 pts</div><div class="tut-item">Pocket Change · 50 pts</div></div>'},
+  {title: 'Multipliers', text: 'Double, Triple and Quad Down multiply one hand. Run It Twice doubles your first hand of each round. A Hand Roulette can multiply a hand that matches its spin. These stack.',
+   stage: '<div class="tut-counters"><div class="counter tut-glow"><div class="num">×2</div><div class="lbl">First hand</div></div><div class="counter disc tut-glow2"><div class="num">×4</div><div class="lbl">Quad Down</div></div></div>'},
+  {title: 'Roulettes', text: 'Suit, Rank and Hand Roulettes spin at the start of each round. The result adds a bonus for the rest of that round. Remove spots from a roulette in the shop to make its results more predictable.',
+   stage: '<div class="tut-row"><div class="mini suit-1"><div class="mr">Q</div><div class="ms">♥</div></div><div class="mini suit-2"><div class="mr">K</div><div class="ms">♦</div></div><div class="mini suit-3"><div class="mr">A</div><div class="ms">♣</div></div></div>'},
+  {title: 'Premium Sale', text: 'Each shop offers one random card as Premium. Buy it for 250 pts and it stays Premium for the rest of the run. Each Premium card that scores adds 10 pts. You can reroll the offer once per shop for 500 pts.',
+   stage: '<div class="tut-row"><div class="mini premium suit-0"><div class="mr">A</div><div class="ms">♠</div></div></div>'}
 ];
 
 function tutorialHTML(){
