@@ -289,6 +289,43 @@ td{padding:5px 2px;border-bottom:1px solid var(--line)}
 .left{font-size:14px;color:var(--muted)}
 .left b{color:var(--ink)}
 .left.over b{color:#ff8a80}
+
+/* Chip stacks */
+.stacks{display:flex;align-items:flex-end;justify-content:center;gap:8px;flex-wrap:wrap;min-height:64px;padding:10px 8px 6px;margin:8px 0;background:#0b3d25;border:1px solid #2c7a4d;border-radius:12px}
+.stack{display:flex;flex-direction:column-reverse;align-items:center}
+.cchip{display:block;width:30px;height:11px;border-radius:50%;border:2px dashed rgba(255,255,255,.75);margin-top:-5px;box-shadow:0 1px 0 #0007}
+.cchip.c0{background:#b3262e}
+.cchip.c1{background:#2d6fb3}
+.cchip.c2{background:#2e8b57}
+.cchip.c3{background:#222}
+.cchip.c4{background:#d9a441}
+.chipmore{font-weight:800;color:var(--accent);font-size:14px;align-self:center}
+
+
+/* Premium finish: ivory with a gold double keyline and a serif face */
+.card{position:relative}
+.card.premium,.mini.premium{background:#fbf4dc;border:2px solid #b8860b;box-shadow:inset 0 0 0 2px #fbf4dc,inset 0 0 0 3px #c9a227,0 3px 0 #0005}
+.card.premium .rk,.card.premium .big,.mini.premium .mr,.mini.premium .ms{font-family:Georgia,'Times New Roman',serif}
+.card.premium::after{content:'✦';position:absolute;top:4px;right:6px;color:#b8860b;font-size:13px;line-height:1}
+.mini.premium::after{content:'✦';position:absolute;top:2px;right:4px;color:#b8860b;font-size:9px;line-height:1}
+.mini{position:relative}
+.salecard .mini{width:44px;height:62px}
+.salecard .mini .mr{font-size:17px}
+.salecard .mini .ms{font-size:20px}
+.salerow{grid-template-columns:auto minmax(0,1fr) auto}
+.salecard{grid-column:1;grid-row:1 / span 2}
+
+/* Premium Sale: centred stack, larger card */
+.premcol{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:6px 0}
+.salecard.big .mini{width:104px;height:146px}
+.salecard.big .mini .mr{font-size:38px}
+.salecard.big .mini .ms{font-size:44px}
+.premcol .ds{max-width:320px}
+
+/* Premium shine: one soft sweep of light across the ivory gilt face */
+.card.premium,.mini.premium{overflow:hidden}
+.card.premium::before,.mini.premium::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%);transform:translateX(-120%);mix-blend-mode:overlay;animation:premSweep 4.2s ease-in-out infinite}
+@keyframes premSweep{0%,30%{transform:translateX(-120%)}70%,100%{transform:translateX(120%)}}
 </style>
 </head>
 <body>
@@ -338,25 +375,25 @@ const HAND_EX = {
   [PTS.HC]:[[14,0],[13,1],[7,2],[4,3],[2,0]]
 };
 const ESC = {pocket: 50};
+// Price of the next copy when n copies are already owned: Pocket Change starts at 50 and rises by 5
+function escPrice(k, n){ return k === 'pocket' ? Math.round(50 * Math.pow(1.25, n) / 5) * 5 : ESC[k] * (n + 1); }
 const UPG = {triple: 'double', quad: 'triple'};   // upgrades replace the tier below
 // Badge types: persist = carries over until used or ended; once = once per round; round = each round, resets each shop
-const BADGE = {wheel:'once', rankwheel:'once', handwheel:'once', pocket:'persist', double:'persist', triple:'persist', quad:'persist',
+const BADGE = {twice:'once', pocket:'persist', double:'persist', triple:'persist', quad:'persist',
   insurance:'once', fresh:'once', mulligan:'once', card:'round', discard:'round', hand:'round', starter:'round'};
 const BADGE_LABEL = {persist:'Persistent', once:'Once per round', round:'Each round'};   // bonuses whose price rises with each copy owned
 const ITEMS = [
   {key:'card',    name:'Extra Card',    cost:10,  desc:'+1 card in hand each round', tip:'Hand limit +1 each round. Your 9th card shows in slot 5 of row one. Resets each shop.'},
   {key:'discard', name:'Extra Discard', cost:25,  desc:'+1 discard each round', tip:'Start each round with 4 discards instead of 3. Resets each shop.'},
-  {key:'pocket',  name:'Pocket Change', cost:50,  desc:'+25 pts at round start', tip:'+25 pts at the start of each round for each one owned. Kept between shops. Each purchase costs 50 points more than the last.'},
+  {key:'pocket',  name:'Pocket Change', cost:50,  desc:'+25 pts at round start', tip:'+25 pts at the start of each round for each one owned. Kept between shops. Each purchase costs 25% more than the last, rounded to the nearest 5.'},
   {key:'hand',    name:'Extra Hand',    cost:50,  desc:'+1 Hand each round', tip:'Start each round with 4 Hands instead of 3. Resets each shop.'},
   {key:'mulligan', name:'Mulligan', cost:60, desc:'Once per round: restart the round', tip:'Once per round, shuffle the deck, throw out the round so far, and deal a new hand. A banked Joker stays banked. Resets each shop.'},
-  {key:'wheel', name:'Suit Roulette', cost:80, desc:'Spin once per round for a lucky suit', tip:'Once per round, spin a roulette of the four suits. Each scoring card of the winning suit adds the round number to your score for the rest of the round. Resets each shop.'},
-  {key:'rankwheel', name:'Rank Roulette', cost:40, desc:'Spin once per round for a lucky rank', tip:'Once per round, spin a roulette of the thirteen ranks. Each scoring card of the winning rank adds twice the round number to your score for the rest of the round. Resets each shop.'},
-  {key:'handwheel', name:'Hand Roulette', cost:50, desc:'Spin once per round for a lucky hand', tip:'Once per round, spin a roulette of the hands. If you make the winning hand for the rest of the round, it scores 1.5 times. Resets each shop.'},
   {key:'fresh',   name:'Fresh Start',   cost:40,  desc:'Once per round: new hand', tip:'Once per round, discard your whole hand and draw a new one. Resets each shop.'},
   {key:'insurance', name:'Joker Insurance', cost:60, desc:'Once per round: keep banked Joker', tip:'Once per round, if a second Joker is drawn while one is banked, the banked Joker is kept and the new one is lost. Resets each shop.'},
-  {key:'double',  name:'Double Down',  cost:75, desc:'Double one played hand', tip:'Toggle it on before playing to double that hand. It is used up when a hand is played with it on. Kept between shops.'},
-  {key:'triple', name:'Triple Down', cost:100, desc:'Triple one played hand (upgrades Double Down)', tip:'Upgrades Double Down and replaces it. Toggle it on before playing to triple that hand. It is used up when a hand is played with it on. Kept between shops.'},
-  {key:'quad', name:'Quad Down', cost:150, desc:'Quadruple one played hand. Buy again to stack.', tip:'Upgrades Triple Down. Buy it again to stack more copies; each copy is used up after one hand.'},
+  {key:'twice', name:'Run It Twice', cost:75, desc:'The last hand each round is worth x2', tip:'Once per round, the last hand you play is worth double. Resets each shop.'},
+  {key:'double',  name:'Double Down',  cost:50, desc:'Double one played hand', tip:'Toggle it on before playing to double that hand. It is used up when a hand is played with it on. Kept between shops.'},
+  {key:'triple', name:'Triple Down', cost:150, desc:'Triple one played hand (upgrades Double Down)', tip:'Upgrades Double Down and replaces it. Toggle it on before playing to triple that hand. It is used up when a hand is played with it on. Kept between shops.'},
+  {key:'quad', name:'Quad Down', cost:450, desc:'Quadruple one played hand. Buy again to stack.', tip:'Upgrades Triple Down. Buy it again to stack more copies; each copy is used up after one hand.'},
   {key:'starter', name:'My First Joker', cost:60, desc:'Start each round with a Joker', tip:'Each round starts with a Joker already banked, if you have none. Resets each shop.'},
 ];
 
@@ -390,12 +427,16 @@ function fresh(){
     plays: 3, discards: 3, limit: 8, score: 0,
     doubleOn: false, used: [], selected: [], useJoker: false,
     phase: 'play', msg: '', sort: 'rank', flash: null,
-    lastResult: null, sound: true, cart: {}, scoreSaved: false,
+    lastResult: null, sound: true, cart: {}, scoreSaved: false, roundHands: 0,
+    premium: [], sale: null, rerolled: false,
     spots: {suit: [0,1,2,3], rank: [0,1,2,3,4,5,6,7,8,9,10,11,12], hand: [0,1,2,3,4,5,6,7,8,9,10]},
     picks: {suit: [], rank: [], hand: []},
     stats: {bestHand: null, bestPlay: 0, handsPlayed: 0, bought: [], totalPts: 0}
   };
 }
+const PREMIUM_COST = 250;   // Premium Sale price
+const PREM_N = 10;
+          // each scoring Premium card adds this many points
 let S = fresh();
 let PLAY = null;   // best scoring play for the current selection (recomputed each render)
 const FX = {score: null, confetti: false};
@@ -438,8 +479,14 @@ function matchedCards(cs, pts){
 
 // Tries every subset of the selected cards (with the Joker optionally as a wildcard)
 // and keeps the one with the highest total: hand points plus the value of the matching cards.
+// Premium cards are kept for the rest of the run, so the flag is re-applied to the deck each round
+function applyPremium(){ ALL.forEach(c => { c.premium = !c.joker && S.premium.includes(c.id); }); }
+function pickSale(){
+  const pool = ALL.filter(c => !c.joker && !S.premium.includes(c.id));
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : null;
+}
 function bestPlay(sel, wild){
-  const best = {total: 0, pts: 0, name: null, ids: new Set(), joker: false, size: 0, rep: null, chips: 0, mult: 1};
+  const best = {total: 0, pts: 0, name: null, ids: new Set(), joker: false, size: 0, rep: null, chips: 0, mult: 1, last: 1};
   const n = sel.length;
   for (let mask = 0; mask < (1 << n); mask++){
     const base = sel.filter((_, i) => mask & (1 << i));
@@ -451,12 +498,14 @@ function bestPlay(sel, wild){
         const cs = rep ? [...base, rep] : base;
         const pts = scoreCards(cs);
         const m = matchedCards(cs, pts);
-        const chips = m.reduce((a, c) => a + cardValue(c) + wheelBonus(c), 0);
+        const chips = m.reduce((a, c) => a + cardValue(c) + wheelBonus(c) + (c.premium ? PREM_N : 0), 0);
         const hm = S.handWheel && pts === S.handWheel.pts ? S.handWheel.mult : 1;
-        const total = Math.round((pts + chips) * hm);
+        const last = S.roundHands === 0 && S.owned.includes('twice') && !S.used.includes('twice') ? 2 : 1;
+        const dn = S.doubleOn && downKey() ? DOWN_MULT[downKey()] : 1;
+        const total = Math.round((pts + chips) * hm * last * dn);
         if (total > best.total || (total === best.total && size < best.size)){
           Object.assign(best, {
-            total, pts, name: HAND[pts], size, chips, mult: hm,
+            total, pts, name: HAND[pts], size, chips, mult: hm, last,
             ids: new Set(m.filter(c => c.id !== undefined).map(c => c.id)),
             joker: !!rep && m.includes(rep),
             rep: !!rep && m.includes(rep) ? rep : null
@@ -570,10 +619,12 @@ function startRound(){
   S.handWheel = null;
   const starterBanked = has('starter') && !S.banked;
   if (starterBanked) S.banked = ALL.find(c => c.joker);
+  applyPremium();
   S.deck = shuffle(ALL.filter(c => c !== S.banked));
   S.hand = [];
   S.discard = [];
   S.plays = has('hand') ? 4 : 3;
+  S.roundHands = 0;
   S.discards = has('discard') ? 4 : 3;
   S.limit = has('card') ? 9 : 8;
   S.score = 25 * count('pocket');
@@ -661,9 +712,10 @@ function playHand(){
   const {sel, wild} = selection();
   if (!sel.length && !wild) return;
   const play = bestPlay(sel, wild);
+  if (play.last > 1) S.used.push('twice');
   const x = mult();
   const doubled = x > 1;
-  const total = doubled ? play.total * x : play.total;
+  const total = play.total;   // multipliers, including Downs, are already in the capped total
   if (doubled){
     const k = downKey();
     S.owned.splice(S.owned.indexOf(k), 1);   // one copy is used up
@@ -674,6 +726,7 @@ function playHand(){
 
   const prev = S.score;
   S.score += total;
+  S.roundHands++;
   S.stats.totalPts += total;
   S.plays--;
   S.stats.handsPlayed++;
@@ -687,7 +740,7 @@ function playHand(){
   S.useJoker = false;
   S.flash = null; // Joker banners last until the next hand is played
 
-  FX.score = {prev, total, name: play.name, doubled};
+  FX.score = {prev, total, name: play.name, doubled, runTwice: play.last > 1};
   SFX.play();
   drawTo(S.limit);
   if (S.plays === 0) endRound();
@@ -716,6 +769,8 @@ function endRound(){
     S.bonus = S.score - target;
     S.phase = 'shop';
     S.lastResult = 'cleared';
+    S.sale = pickSale();
+    S.rerolled = false;
     S.owned = S.owned.filter(k => k === 'pocket' || k === 'double' || k === 'triple' || k === 'quad'); // other bonuses reset each shop
     SFX.win();
   } else {
@@ -726,7 +781,7 @@ function endRound(){
 }
 
 function itemCost(i){
-  return ESC[i.key] ? ESC[i.key] * (S.owned.filter(k => k === i.key).length + 1) : i.cost;
+  return ESC[i.key] ? escPrice(i.key, S.owned.filter(k => k === i.key).length) : i.cost;
 }
 
 function buy(key){
@@ -789,6 +844,8 @@ function loadRun(){
     st.discard = st.discard.map(id => ALL[id]);
     st.banked = st.banked === null ? null : ALL[st.banked];
     st.pileView = null;
+    st.premium = Array.isArray(st.premium) ? st.premium : [];
+    st.sale = typeof st.sale === 'number' ? st.sale : null;
     const known = k => ITEMS.some(i => i.key === k);
     st.owned = (st.owned || []).filter(known);
     st.cart = Object.fromEntries(Object.entries(st.cart || {}).filter(([k]) => known(k)));
@@ -800,13 +857,14 @@ function loadRun(){
       return it ? it.key : null;
     }).filter(Boolean);
     S = Object.assign(fresh(), st);
+    applyPremium();
     return true;
   }catch(e){ return false; }
 }
 
 // ---------- Markup helpers ----------
 function miniHTML(c, dim){
-  return `<div class="mini suit-${c.suit}${dim ? ' dim' : ''}"><div class="mr">${LABEL[c.rank] || c.rank}</div><div class="ms">${SUIT[c.suit]}</div></div>`;
+  return `<div class="mini suit-${c.suit}${c.premium ? ' premium' : ''}${dim ? ' dim' : ''}"><div class="mr">${LABEL[c.rank] || c.rank}</div><div class="ms">${SUIT[c.suit]}</div></div>`;
 }
 
 function miniJokerSmallHTML(dim){
@@ -823,7 +881,7 @@ function miniJokerHTML(dim){
 function cardHTML(c){
   const sel = S.selected.includes(c.id);
   const sc = PLAY && PLAY.ids.has(c.id);
-  return `<button class="card suit-${c.suit} ${sel ? 'sel' : ''} ${sc ? 'scoring' : ''}" onclick="toggleCard(${c.id})">
+  return `<button class="card suit-${c.suit} ${c.premium ? 'premium' : ''} ${sel ? 'sel' : ''} ${sc ? 'scoring' : ''}" onclick="toggleCard(${c.id})">
     <div class="rk">${LABEL[c.rank] || c.rank}</div>
     <div class="big">${SUIT[c.suit]}</div>
   </button>`;
@@ -905,9 +963,12 @@ function playHTML(target){
     return cmp(a.card, b.card);
   });
   const minis = shown.map(s => s.wild ? miniWildHTML(s.card, s.dim) : !s.card ? miniJokerSmallHTML(s.dim) : miniHTML(s.card, s.dim)).join('');
-  const pvText = PLAY
-    ? `${PLAY.name} · ${PLAY.pts} + ${PLAY.chips} = ${PLAY.pts + PLAY.chips}${PLAY.mult > 1 ? ` × ${PLAY.mult} = ${PLAY.total}` : ''}${PVS}${mult() > 1 ? ` × ${mult()} = ${PLAY.total * mult()}${PVS}` : ''}`
-    : '';
+  const pvBase = PLAY ? PLAY.pts + PLAY.chips : 0;
+  const pvDown = PLAY && S.doubleOn && downKey() ? DOWN_MULT[downKey()] : 1;
+  const pvRaw = PLAY ? PLAY.mult * PLAY.last * pvDown : 1;
+  let pvEq = PLAY ? `${PLAY.name} · ${PLAY.pts} + ${PLAY.chips} = ${pvBase}` : '';
+  if (PLAY && pvRaw > 1) pvEq += ` × ${pvRaw} = ${PLAY.total}`;
+  const pvText = PLAY ? `${pvEq}${PVS}` : '';
   const previewHTML = `<div class="preview ${mult() > 1 ? 'dbl' : ''}"><div class="pvcards">${minis || '<span class="muted">Select cards to preview your hand</span>'}</div>${PLAY ? `<div class="pvname">${pvText}</div>` : ''}</div>`;
 
   const selCount = S.selected.length;
@@ -941,18 +1002,27 @@ function cartLineCost(it){
   if (!ESC[it.key]) return it.cost * q;
   const own = S.owned.filter(k => k === it.key).length;
   let sum = 0;
-  for (let j = 0; j < q; j++) sum += ESC[it.key] * (own + j + 1);
+  for (let j = 0; j < q; j++) sum += escPrice(it.key, own + j);
   return sum;
 }
-function cartCost(){ return ITEMS.reduce((a, it) => a + cartLineCost(it), 0) + removalCost(); }
+function cartCost(){ return ITEMS.reduce((a, it) => a + cartLineCost(it), 0) + removalCost() + (S.cart.premium && S.sale !== null ? PREMIUM_COST : 0); }
 function cartAdj(k, d){
+  if (k === 'premium'){
+    if (d > 0){
+      if (S.sale === null || cartCost() + PREMIUM_COST > S.bonus) return render();
+      S.cart.premium = 1;
+    } else {
+      delete S.cart.premium;
+    }
+    return render();
+  }
   const it = ITEMS.find(i => i.key === k);
   if (ESC[k]){
     const q = cartQty(k) + d;
     if (q < 0) return render();
     if (d > 0){
       const own = S.owned.filter(x => x === k).length;
-      if (cartCost() + ESC[k] * (own + cartQty(k) + 1) > S.bonus) return render();
+      if (cartCost() + escPrice(k, own + cartQty(k)) > S.bonus) return render();
     }
     S.cart[k] = q;
   } else if (d > 0){
@@ -971,6 +1041,11 @@ function cartAdj(k, d){
 function cartClear(){ S.cart = {}; S.picks = emptyPicks(); render(); }
 function buyCart(){
   S.bonus -= removalCost();
+  if (S.cart.premium && S.sale !== null){
+    S.bonus -= PREMIUM_COST;
+    S.premium.push(S.sale);
+    S.sale = null;
+  }
   for (const it of ITEMS){
     const q = cartQty(it.key);
     for (let j = 0; j < q; j++){
@@ -998,7 +1073,7 @@ const GROUPS = [
   {key: 'once', label: 'Once per round', note: 'resets each shop'},
   {key: 'round', label: 'Each round', note: 'resets each shop'}
 ];
-const ICON = {card:'🃏', discard:'🗑️', hand:'✋', starter:'🤡', insurance:'🛟', fresh:'🔄', mulligan:'🔀', pocket:'💰', wheel:'🎡', rankwheel:'🔢', handwheel:'🎯', double:'2️⃣', triple:'3️⃣', quad:'4️⃣'};
+const ICON = {twice:'🔁', card:'🃏', discard:'🗑️', hand:'✋', starter:'🤡', insurance:'🛟', fresh:'🔄', mulligan:'🔀', pocket:'💰', double:'2️⃣', triple:'3️⃣', quad:'4️⃣'};
 const COLLAPSED = {};
 function toggleGrp(k){ COLLAPSED[k] = !COLLAPSED[k]; render(); }
 function itemRow(i){
@@ -1007,7 +1082,7 @@ function itemRow(i){
   let price, ctl;
   if (ESC[i.key]){
     const own = S.owned.filter(k => k === i.key).length;
-    price = ESC[i.key] * (own + q + 1);
+    price = escPrice(i.key, own + q);
     ctl = `<div class="qty"><button class="btn ghost" ${q ? '' : 'disabled'} onclick="cartAdj('${i.key}',-1)">−</button><span class="qn">${q}</span><button class="btn" ${total + price > S.bonus ? 'disabled' : ''} onclick="cartAdj('${i.key}',1)">+</button></div>`;
   } else {
     price = i.cost;
@@ -1048,7 +1123,7 @@ function shopRow(i){
   let price, ctl;
   if (ESC[i.key]){
     const own = S.owned.filter(k => k === i.key).length;
-    price = ESC[i.key] * (own + q + 1);
+    price = escPrice(i.key, own + q);
     ctl = `<div class="qty"><button class="btn ghost" ${q ? '' : 'disabled'} onclick="cartAdj('${i.key}',-1)">−</button><span class="qn">${q}</span><button class="btn" ${total + price > S.bonus ? 'disabled' : ''} onclick="cartAdj('${i.key}',1)">+</button></div>`;
   } else {
     price = i.cost;
@@ -1066,19 +1141,64 @@ function shopRow(i){
     ${trim}
   </div>`;
 }
+// Bonus points shown as stacks of chips: each chip is 25 points, stacks hold up to six
+function chipsHTML(points){
+  const chips = Math.max(0, Math.floor(points / 25));
+  const shown = Math.min(chips, 60);
+  const stacks = [];
+  for (let i = 0; i < shown; i += 6){
+    const n = Math.min(6, shown - i);
+    stacks.push(`<div class="stack">${Array.from({length: n}, (_, k) => `<span class="cchip c${(i + k) % 5}"></span>`).join('')}</div>`);
+  }
+  const more = chips > shown ? `<span class="chipmore">+${chips - shown}</span>` : '';
+  return `<div class="stacks">${stacks.join('') || '<span class="muted">No chips left</span>'}${more}</div>`;
+}
+function cardName(id){
+  const c = ALL[id];
+  return `${LABEL[c.rank] || c.rank}${SUIT[c.suit]}`;
+}
+function miniPremiumHTML(c){
+  return `<div class="mini premium suit-${c.suit}"><div class="mr">${LABEL[c.rank] || c.rank}</div><div class="ms">${SUIT[c.suit]}</div></div>`;
+}
+const REROLL_COST = 500;
+function rerollSale(){
+  if (S.sale === null || S.rerolled || S.bonus < REROLL_COST) return render();
+  S.bonus -= REROLL_COST;
+  S.rerolled = true;
+  S.sale = pickSale();
+  delete S.cart.premium;
+  render();
+}
+function premiumSectionHTML(){
+  if (S.sale === null) return '<p class="muted">Nothing for sale this shop.</p>';
+  const c = ALL[S.sale];
+  const inCart = !!S.cart.premium;
+  const ctl = inCart
+    ? `<button class="btn ghost" onclick="cartAdj('premium',-1)">In cart ✓</button>`
+    : `<button class="btn" ${cartCost() + PREMIUM_COST > S.bonus ? 'disabled' : ''} onclick="cartAdj('premium',1)">Buy ${PREMIUM_COST}${PVS}</button>`;
+  const reroll = `<button class="btn ghost" ${S.rerolled || S.bonus < REROLL_COST ? 'disabled' : ''} onclick="rerollSale()">Reroll ${REROLL_COST}${PVS}${S.rerolled ? ' · used' : ''}</button>`;
+  return `<div class="premcol">
+    <div class="salecard big">${miniPremiumHTML(c)}</div>
+    ${reroll}
+    <div class="nm">Premium ${cardName(S.sale)}</div>
+    <div class="ds">Scores +${PREM_N}${PVS} each time it plays. Kept for the rest of the run. One per shop.</div>
+    ${ctl}
+  </div>`;
+}
 function shopHTML(){
   const total = cartCost();
   const left = S.bonus - total;
   const removals = ['suit','rank','hand'].filter(r => S.picks[r].length);
-  const cartCount = ITEMS.filter(i => cartQty(i.key) > 0).length + removals.length;
+  const cartCount = ITEMS.filter(i => cartQty(i.key) > 0).length + removals.length + (S.cart.premium ? 1 : 0);
   const tabs = GROUPS.map(g => {
     const n = ITEMS.filter(i => BADGE[i.key] === g.key && (!DOWN_KEYS.includes(i.key) || i.key === downRow())).length;
     return `<button class="tab ${SHOP_TAB === g.key ? 'on' : ''}" onclick="setTab('${g.key}')">${TAB_LABEL[g.key]} <span class="tabn">${n}</span></button>`;
-  }).join('');
+  }).join('') + `<button class="tab ${SHOP_TAB === 'premium' ? 'on' : ''}" onclick="setTab('premium')">Premium Sale <span class="tabn">${S.sale !== null ? 1 : 0}</span></button>`;
   const items = ITEMS.filter(i => BADGE[i.key] === SHOP_TAB && (!DOWN_KEYS.includes(i.key) || i.key === downRow()));
-  const list = items.map(shopRow).join('') || '<p class="muted">Nothing here right now.</p>';
+  const list = SHOP_TAB === 'premium' ? premiumSectionHTML() : (items.map(shopRow).join('') || '<p class="muted">Nothing here right now.</p>');
   const lines = ITEMS.filter(i => cartQty(i.key) > 0)
     .map(i => `<div class="cline"><span>${i.name}${ESC[i.key] ? ` ×${cartQty(i.key)}` : ''}</span><span>${cartLineCost(i)}${PVS}</span></div>`)
+    .concat(S.cart.premium && S.sale !== null ? [`<div class="cline"><span>Premium: ${cardName(S.sale)}</span><span>${PREMIUM_COST}${PVS}</span></div>`] : [])
     .concat(removals.map(r => {
       const n = S.picks[r].length;
       return `<div class="cline"><span>Remove ${n} ${r} spot${n > 1 ? 's' : ''}</span><span>${SPOT_COST[r].slice(0, n).reduce((a, b) => a + b, 0)}${PVS}</span></div>`;
@@ -1089,6 +1209,7 @@ function shopHTML(){
       <div class="clearhdr">Round ${S.round} cleared!</div>
       <div class="muted">Bonus points: <b>${S.bonus}${PVS}</b> · Use'em or lose'em</div>
       <div class="muted">Next target: ${targetFor(S.round + 1)}${PVS}</div>
+      ${chipsHTML(Math.max(0, left))}
     </div>
     <div class="tabs">${tabs}</div>
     <div class="shoplist">${list}</div>
@@ -1183,6 +1304,10 @@ function tweenScore(prev, next){
   requestAnimationFrame(step);
 }
 
+function showRunTwice(){
+  tone(660, 0.12, 'triangle', 0.15);
+  tone(990, 0.22, 'triangle', 0.15, 0.12);
+}
 function popScore(text){
   const bar = document.querySelector('.prog');
   if (!bar) return;
@@ -1396,6 +1521,13 @@ function render(){
   else if (SHOW_SCORES) modal = scoresModalHTML();
   else if (S.pileView) modal = pileHTML();
 
+  if (S.phase === 'shop' && FX.shopDelay){
+    // Let the Run It Twice banner and score count play first, then open the shop
+    const d = FX.shopDelay;
+    FX.shopDelay = 0;
+    modal = '';
+    setTimeout(render, d);
+  }
   let ov = document.getElementById('overlay');
   if (!ov){
     ov = document.createElement('div');
@@ -1416,6 +1548,7 @@ function render(){
     FX.score = null;
     tweenScore(f.prev, S.score);
     popScore(`${f.name} +${f.total} pts${f.doubled ? ' ×2' : ''}`);
+    if (f.runTwice) showRunTwice();
   }
   const sb = document.getElementById('soundBtn');
   if (sb){ sb.innerHTML = soundIcon(S.sound); sb.title = S.sound ? 'Sound on' : 'Sound muted'; sb.setAttribute('aria-label', sb.title); }
