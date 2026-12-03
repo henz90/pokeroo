@@ -390,9 +390,9 @@ const ESC = {pocket: 50};
 function escPrice(k, n){ return k === 'pocket' ? Math.round(50 * Math.pow(1.25, n) / 5) * 5 : ESC[k] * (n + 1); }
 const UPG = {triple: 'double', quad: 'triple'};   // upgrades replace the tier below
 // Badge types: persist = carries over until used or ended; once = once per round; round = each round, resets each shop
-const BADGE = {twice:'once', pocket:'persist', double:'persist', triple:'persist', quad:'persist',
-  insurance:'once', fresh:'once', mulligan:'once', card:'round', discard:'round', hand:'round', starter:'round'};
-const BADGE_LABEL = {persist:'Persistent', once:'Once per round', round:'Each round'};   // bonuses whose price rises with each copy owned
+const BADGE = {twice:'multi', pocket:'multi', double:'multi', triple:'multi', quad:'multi',
+  insurance:'tools', fresh:'tools', mulligan:'tools', card:'tools', discard:'tools', hand:'tools', starter:'tools'};
+const BADGE_LABEL = {multi:'Economy', tools:'Table Tool'};   // bonuses whose price rises with each copy owned
 const ITEMS = [
   {key:'card',    name:'Extra Card',    cost:10,  desc:'+1 card in hand each round', tip:'Hand limit +1 each round. Your 9th card shows in slot 5 of row one. Resets each shop.'},
   {key:'discard', name:'Extra Discard', cost:25,  desc:'+1 discard each round', tip:'Start each round with 4 discards instead of 3. Resets each shop.'},
@@ -938,7 +938,7 @@ function jokerHTML(){
 
 function tokensHTML(){
   if (!S.owned.length) return '<span class="muted">None</span>';
-  const typeRank = {persist: 0, once: 1, round: 2};
+  const typeRank = {multi: 0, tools: 1};
   const order = Object.keys(ICON);
   const sorted = [...new Set(S.owned)].sort((a, b) =>
     typeRank[BADGE[a]] - typeRank[BADGE[b]] || order.indexOf(a) - order.indexOf(b));
@@ -1112,9 +1112,8 @@ function confirmAndNext(){
 }
 
 const GROUPS = [
-  {key: 'persist', label: 'Persistent', note: 'carries over until used'},
-  {key: 'once', label: 'Once per round', note: 'resets each shop'},
-  {key: 'round', label: 'Each round', note: 'resets each shop'}
+  {key: 'multi', label: 'Economy', note: ''},
+  {key: 'tools', label: 'Table Tools', note: ''}
 ];
 const ICON = {twice:'🔁', card:'🃏', discard:'🗑️', hand:'✋', starter:'🤡', insurance:'🛟', fresh:'🔄', mulligan:'🔀', pocket:'💰', double:'2️⃣', triple:'3️⃣', quad:'4️⃣'};
 const COLLAPSED = {};
@@ -1146,7 +1145,7 @@ function itemRow(i){
 }
 
 let SHOP_TAB = 'persist';
-const TAB_LABEL = {persist: 'Persistent', once: 'Once a round', round: 'Each round'};
+const TAB_LABEL = {multi: 'Economy', tools: 'Table Tools'};
 function setTab(k){ SHOP_TAB = k; render(); }
 function trimHTML(rk){
   const r = RL[rk];
@@ -1730,7 +1729,7 @@ const TUT_STEPS = [
    stage: '<div class="tut-row"><div class="mini suit-1 tut-score"><div class="mr">7</div><div class="ms">♥</div></div><div class="mini suit-0 tut-score" style="animation-delay:.3s"><div class="mr">7</div><div class="ms">♠</div></div><div class="mini suit-2 dim"><div class="mr">2</div><div class="ms">♦</div></div><div class="tut-pop">Pair +26 pts</div></div>'},
   {title: 'Jokers', text: 'A Joker is a wildcard. It counts as the best card it can be for your hand, and its rank shows in the preview. Drawing one banks it for later. Drawing a second Joker while one is banked loses both.',
    stage: '<div class="tut-stack"><div class="flash gold tut-f1">Joker banked! Use it as a wildcard.</div><div class="flash red tut-f2">Banked Joker lost!</div></div>'},
-  {title: 'Badges', text: 'Badges are bought in the shop with bonus points. Persistent badges carry over. Once-per-round badges reset each shop. Each-round badges reset each shop too.',
+  {title: 'Badges', text: 'Badges are bought in the shop with bonus points. Multipliers and Pocket Change carry over. Table Tools reset each shop.',
    stage: '<div class="tut-shop"><div class="tut-bonus">+40 pts</div><div class="tut-item">Pocket Change · 50 pts</div></div>'},
   {title: 'Multipliers', text: 'Double, Triple and Quad Down multiply one hand. Run It Twice doubles your first hand of each round. A Hand Roulette can multiply a hand that matches its spin. These stack.',
    stage: '<div class="tut-counters"><div class="counter tut-glow"><div class="num">×2</div><div class="lbl">First hand</div></div><div class="counter disc tut-glow2"><div class="num">×4</div><div class="lbl">Quad Down</div></div></div>'},
