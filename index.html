@@ -981,14 +981,14 @@ function playHTML(target){
   const flash = S.flash ? `<div class="flash ${S.flash.kind}">${S.flash.text}</div>` : '';
 
   let dbl = '';
-  if (S.owned.includes('fresh') && !S.used.includes('fresh')) dbl += `<button class="tokbtn" onclick="freshStart()" ${S.phase !== 'play' ? 'disabled' : ''}>Fresh Start</button>`;
+  if (S.owned.includes('fresh') && !S.used.includes('fresh')) dbl += `<button class="tokbtn tok-fresh" onclick="freshStart()" ${S.phase !== 'play' ? 'disabled' : ''}>Fresh Start</button>`;
   if (downKey()){
     const k = downKey();
     if (S.used.includes('down')) dbl += `<div class="muted" style="text-align:center">${DOWN_NAME[k]} used this round.</div>`;
-    else dbl += `<button class="tokbtn ${S.doubleOn ? 'glow' : ''}" onclick="toggleDouble()" ${S.phase !== 'play' ? 'disabled' : ''}>${DOWN_NAME[k]}${S.doubleOn ? ' · ON' : ''}</button>`;
+    else dbl += `<button class="tokbtn tok-down ${S.doubleOn ? 'glow' : ''}" onclick="toggleDouble()" ${S.phase !== 'play' ? 'disabled' : ''}>${DOWN_NAME[k]}${S.doubleOn ? ' · ON' : ''}</button>`;
   }
 
-  if (S.owned.includes('mulligan') && !S.used.includes('mulligan')) dbl += `<button class="tokbtn" onclick="mulligan()" ${S.phase !== 'play' ? 'disabled' : ''}>Mulligan</button>`;
+  if (S.owned.includes('mulligan') && !S.used.includes('mulligan')) dbl += `<button class="tokbtn tok-mull" onclick="mulligan()" ${S.phase !== 'play' ? 'disabled' : ''}>Mulligan</button>`;
   const piles = `<div class="piles"><button class="pile" onclick="openPile('deck')">Deck <b>${S.deck.length}</b></button><button class="pile" onclick="openPile('discard')">Discard <b>${S.discard.length}</b></button></div>`;
 
   // Mobile-style preview: selected cards (dimmed if not scoring) and the hand they make
