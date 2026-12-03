@@ -1613,6 +1613,7 @@ const HS_KEY = 'pokeroo-highscores';
 let SHOW_SCORES = false;
 let HL_SCORE = -1;
 const SB_URL = 'https://xrwhaqfjykldvhekkzxe.supabase.co';
+const GAME_VERSION = '1.5';   // must match the approved_version list in Supabase
 const SB_KEY = 'sb_publishable_inQgugLkWaG3kHOBDcIdHg_dC7hw_pq';
 const SB_HEADERS = { apikey: SB_KEY, 'Content-Type': 'application/json' };
 let SCORES_ALL = [];        // top 10 of all time
@@ -1670,7 +1671,7 @@ async function saveScore(){
   SAVE_NOTE = 'Saving…';
   try{
     const r = await fetch(`${SB_URL}/rest/v1/highscores`, {
-      method: 'POST', headers: { ...SB_HEADERS, Prefer: 'return=minimal' }, body: JSON.stringify({name, round: S.round, pts})
+      method: 'POST', headers: { ...SB_HEADERS, Prefer: 'return=minimal' }, body: JSON.stringify({name, round: S.round, pts, game_version: GAME_VERSION})
     });
     ok = r.ok;
     status = r.status;
