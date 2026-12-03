@@ -812,6 +812,7 @@ function endRound(){
     buzz([80, 60, 80]);
   } else {
     S.phase = 'over';
+    FX.bustRefresh = true;
     buzz([200]);
     S.lastResult = null;
     SFX.lose();
@@ -1298,6 +1299,7 @@ function overHTML(){
       ${boughtRows}
     </table>
     ${entry ? `<div class="hsform"><div class="muted">New high score! Enter 3 characters for your name.</div><input id="initials" class="initials" maxlength="3" autocomplete="off" placeholder="AAA" oninput="hsInput(this)"><button id="savebtn" class="btn" disabled onclick="saveScore()">Save</button></div>` : ''}
+    ${SAVE_NOTE ? `<p class="muted">${SAVE_NOTE}</p>` : ''}
     <h3>High Scores</h3>
     ${scoresTable()}
     <div class="row"><button class="btn" onclick="restart()">Play again</button></div>`;
@@ -1556,6 +1558,8 @@ function closeWheel(){
 
 // ---------- Render ----------
 function render(){
+  const keepIn = document.getElementById('initials');
+  const keepVal = keepIn ? keepIn.value : null;
   const target = targetFor(S.round);
   PLAY = S.phase === 'play' ? currentPlay() : null;
   document.getElementById('main').innerHTML = playHTML(target);
@@ -1600,6 +1604,8 @@ function render(){
   if (sb){ sb.innerHTML = soundIcon(S.sound); sb.title = S.sound ? 'Sound on' : 'Sound muted'; sb.setAttribute('aria-label', sb.title); }
   const spinOpen = document.getElementById('spin') && document.getElementById('spin').style.display === 'flex';
   if (!spinOpen && FX.spinQueue && FX.spinQueue.length) runSpinQueue();
+  if (keepVal !== null){ const n2 = document.getElementById('initials'); if (n2){ n2.value = keepVal; hsInput(n2); } }
+  if (FX.bustRefresh){ FX.bustRefresh = false; refreshScores(); }
   saveRun();
 }
 
@@ -1614,6 +1620,7 @@ let SCORES_ALL = [];        // top 10 of all time
 let SCORES_WEEK = [];       // top 10 from the last 7 days
 let HS_TAB = 'week';        // which tab is showing: 'week' or 'all'
 let SCORES = [];            // the list currently shown (kept for older code paths)
+let SAVE_NOTE = '';         // shown on the Busted screen after a save
 let SCORES_ONLINE = null;   // null = not checked yet, false = using this device's scores
 function loadLocalScores(){
   try{ return JSON.parse(localStorage.getItem(HS_KEY)) || []; }catch(e){ return []; }
@@ -1622,22 +1629,18 @@ function loadScores(){ return HS_TAB === 'week' ? SCORES_WEEK : SCORES_ALL; }
 function setHsTab(t){ HS_TAB = t; render(); }
 async function refreshScores(){
   const since = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
-  try{
-    const base = `${SB_URL}/rest/v1/highscores?select=name,round,pts&order=round.desc,pts.desc&limit=10`;
-    const [all, week] = await Promise.all([
-      fetch(base, {headers: SB_HEADERS}),
-      fetch(`${base}&created_at=gte.${encodeURIComponent(since)}`, {headers: SB_HEADERS})
-    ]);
-    if (!all.ok || !week.ok) throw new Error('scores');
-    SCORES_ALL = await all.json();
-    SCORES_WEEK = await week.json();
-    SCORES_ONLINE = true;
-  }catch(e){
-    const local = loadLocalScores();
-    SCORES_ALL = local;
-    SCORES_WEEK = local.filter(e => e.at && e.at >= Date.now() - 7 * 24 * 3600 * 1000);
-    SCORES_ONLINE = false;
-  }
+  const base = `${SB_URL}/rest/v1/highscores?select=name,round,pts&order=round.desc,pts.desc&limit=10`;
+  const get = async url => {
+    const r = await fetch(url, {headers: SB_HEADERS});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  };
+  let online = true;
+  try{ SCORES_ALL = await get(base); }
+  catch(e){ online = false; SCORES_ALL = loadLocalScores(); }
+  try{ SCORES_WEEK = await get(`${base}&created_at=gte.${encodeURIComponent(since)}`); }
+  catch(e){ online = false; SCORES_WEEK = SCORES_ALL.filter(x => x.at && x.at >= Date.now() - 7 * 24 * 3600 * 1000); }
+  SCORES_ONLINE = online;
   render();
 }
 function storeScores(list){
@@ -1649,7 +1652,7 @@ function beatsScore(list, round, pts){
   return round > last.round || (round === last.round && pts > last.pts);
 }
 function needsEntry(){
-  return S.phase === 'over' && !S.scoreSaved && beatsScore(SCORES_ALL, S.round, S.stats.totalPts);
+  return S.phase === 'over' && !S.scoreSaved && S.stats.totalPts > 0;
 }
 function hsInput(el){
   el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
@@ -1664,12 +1667,14 @@ async function saveScore(){
   const pts = S.stats.totalPts;
   const entry = {name, round: S.round, pts, at: Date.now()};
   let ok = false;
+  SAVE_NOTE = 'Saving…';
   try{
     const r = await fetch(`${SB_URL}/rest/v1/highscores`, {
       method: 'POST', headers: { ...SB_HEADERS, Prefer: 'return=minimal' }, body: JSON.stringify(entry)
     });
     ok = r.ok;
   }catch(e){ ok = false; }
+  SAVE_NOTE = ok ? 'Saved online.' : 'Could not reach the server; saved on this device.';
   if (!ok){
     const list = loadLocalScores();
     list.push(entry);
