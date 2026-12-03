@@ -401,7 +401,7 @@ const ITEMS = [
   {key:'mulligan', name:'Mulligan', cost:60, desc:'Once per round: restart the round', tip:'Once per round, shuffle the deck, throw out the round so far, and deal a new hand. A banked Joker stays banked. Resets each shop.'},
   {key:'fresh',   name:'Fresh Start',   cost:40,  desc:'Once per round: new hand', tip:'Once per round, discard your whole hand and draw a new one. Resets each shop.'},
   {key:'insurance', name:'Joker Insurance', cost:60, desc:'Once per round: keep banked Joker', tip:'Once per round, if a second Joker is drawn while one is banked, the banked Joker is kept and the new one is lost. Resets each shop.'},
-  {key:'twice', name:'Run It Twice', cost:75, desc:'The last hand each round is worth x2', tip:'Once per round, the last hand you play is worth double. Resets each shop.'},
+  {key:'twice', name:'Run It Twice', cost:75, desc:'The <b>first</b> hand you play each round is worth x2', tip:'Once per round, the first hand you play is worth double. Resets each shop.'},
   {key:'double',  name:'Double Down',  cost:50, desc:'Double one played hand', tip:'Toggle it on before playing to double that hand. It is used up when a hand is played with it on. Kept between shops.'},
   {key:'triple', name:'Triple Down', cost:150, desc:'Triple one played hand (upgrades Double Down)', tip:'Upgrades Double Down and replaces it. Toggle it on before playing to triple that hand. It is used up when a hand is played with it on. Kept between shops.'},
   {key:'quad', name:'Quad Down', cost:450, desc:'Quadruple one played hand. Buy again to stack.', tip:'Upgrades Triple Down. Buy it again to stack more copies; each copy is used up after one hand.'},
@@ -1731,7 +1731,7 @@ const TUT_STEPS = [
    stage: '<div class="tut-stack"><div class="flash gold tut-f1">Joker banked! Use it as a wildcard.</div><div class="flash red tut-f2">Banked Joker lost!</div></div>'},
   {title: 'Badges', text: 'Badges are bought in the shop with bonus points. Multipliers and Pocket Change carry over. Table Tools reset each shop.',
    stage: '<div class="tut-shop"><div class="tut-bonus">+40 pts</div><div class="tut-item">Pocket Change · 50 pts</div></div>'},
-  {title: 'Multipliers', text: 'Double, Triple and Quad Down multiply one hand. Run It Twice doubles your first hand of each round. A Hand Roulette can multiply a hand that matches its spin. These stack.',
+  {title: 'Multipliers', text: 'Double, Triple and Quad Down multiply one hand. Run It Twice doubles your first hand of each round. These stack.',
    stage: '<div class="tut-counters"><div class="counter tut-glow"><div class="num">×2</div><div class="lbl">First hand</div></div><div class="counter disc tut-glow2"><div class="num">×4</div><div class="lbl">Quad Down</div></div></div>'},
   {title: 'Premium Card', text: 'Each shop offers one random card as Premium. Buy it for 250 pts and it stays Premium for the rest of the run. Each Premium card that scores adds 10 pts. You can reroll the offer once per shop for 500 pts.',
    stage: '<div class="tut-row"><div class="mini premium suit-0"><div class="mr">A</div><div class="ms">♠</div></div></div>'}
