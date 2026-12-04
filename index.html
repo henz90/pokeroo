@@ -315,7 +315,7 @@ td{padding:5px 2px;border-bottom:1px solid var(--line)}
 .salerow{grid-template-columns:auto minmax(0,1fr) auto}
 .salecard{grid-column:1;grid-row:1 / span 2}
 
-/* Premium Sale: centred stack, larger card */
+/* Premium shop: centred stack, larger card */
 .premcol{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:6px 0}
 .salecard.big .mini{width:104px;height:146px}
 .salecard.big .mini .mr{font-size:38px}
@@ -344,10 +344,86 @@ td{padding:5px 2px;border-bottom:1px solid var(--line)}
 .tokbtn.tok-down.glow{background:#f5d76e;box-shadow:0 0 10px #f5d76e}
 .tokbtn.tok-mull{background:#6b1f2e;color:#ffe9ee;border:1px solid #d9536b}
 
+/* Premium options: one row, each with its own base and effect */
+.premrow{display:flex;gap:10px;overflow-x:auto;align-items:flex-start;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+.premrow .premcol{flex:0 0 150px;min-width:150px}
+.premrow .premcol .ds{font-size:12px;max-width:150px}
+.premrow .premcol .btn{width:100%;padding:8px 6px;font-size:13px}
+/* Gilded: the ivory gilt finish (default premium look) */
+/* Credit: Negative base with a glow */
+.premcol.fx-credit .mini.premium{background:#1f1f1f;border:2px solid #e8e8e8;box-shadow:0 0 8px #e8e8e8aa,0 3px 0 #0005;animation:creditglow 4s ease-in-out infinite}
+.premcol.fx-credit .mini.premium::after{content:none}
+.premcol.fx-credit .mini.suit-0{color:#111;text-shadow:0.5px 0 0 #8c8c8c,-0.5px 0 0 #8c8c8c,0 0.5px 0 #8c8c8c,0 -0.5px 0 #8c8c8c}
+.premcol.fx-credit .mini.suit-1{color:#d9403f}
+.premcol.fx-credit .mini.suit-2{color:#e08a00}
+.premcol.fx-credit .mini.suit-3{color:#1e6b2e}
+@keyframes creditglow{0%,100%{box-shadow:0 0 6px #e8e8e877,0 3px 0 #0005}50%{box-shadow:0 0 16px #e8e8e8cc,0 3px 0 #0005}}
+/* Synergy: Angelic base with gold motes */
+.premcol.fx-synergy .mini.premium{background:radial-gradient(ellipse at 50% 0%,#ffffff 0%,#dcebfc 45%,#9cc2ec 100%);border:2px solid #7fa6d8;box-shadow:inset 0 0 0 3px #ffffff99,0 3px 0 #0005;font-family:Georgia,serif}
+.premcol.fx-synergy .mini.premium::after{content:none}
+.premcol.fx-synergy .mini.premium::before{background:radial-gradient(circle at 25% 30%,#d9b45a 0 1.5px,transparent 2.5px),radial-gradient(circle at 72% 62%,#d9b45a 0 1.5px,transparent 2.5px),radial-gradient(circle at 60% 18%,#d9b45a 0 1px,transparent 2px),radial-gradient(circle at 40% 80%,#d9b45a 0 1px,transparent 2px);animation:motes 4s ease-in-out infinite}
+@keyframes motes{0%,100%{opacity:.3}50%{opacity:1}}
+/* Chain: Metallic base with a holo */
+.premcol.fx-chain .mini.premium{background:linear-gradient(135deg,#e4e8ee 0%,#9aa2ad 35%,#f7f9fb 50%,#8b939e 72%,#c3cad4 100%);border:0;box-shadow:inset 0 0 0 2px #b7bec8,0 3px 0 #0005;font-family:"Helvetica Neue",Arial,sans-serif}
+.premcol.fx-chain .mini.premium::after{content:none}
+.premcol.fx-chain .mini.premium::before{inset:-90px;background:repeating-linear-gradient(45deg,#ff8fd0 0px,#8fd6ff 30px,#fff08a 60px,#9bffb0 90px,#ff8fd0 120px);mix-blend-mode:overlay;opacity:.8;animation:chainholo 6s linear infinite}
+@keyframes chainholo{0%{transform:translate(0,0)}100%{transform:translate(84.85px,-84.85px)}}
+
+.seedrow{gap:8px;margin-top:10px;flex-wrap:wrap}
+.seedrow input{flex:1 1 160px;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid #2c7a4d;background:#0b3d25;color:#f5f1e6;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.seedwarn{background:#6b1f2e;color:#ffe9ee;font-size:12px;font-weight:700;text-align:center;padding:6px 8px;border-radius:8px;margin:6px 0}
+.seedwarn-line{font-size:12px;color:#c4e2cf;text-align:center;margin:6px 0 0}
+
+/* Premium row: fits the screen; two columns on phones, four on wider screens */
+.premrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),200px));justify-content:center;gap:clamp(6px,2.5vw,14px);overflow:visible;align-items:start}
+.premrow .premcol{flex:none;min-width:0;width:100%;padding:4px 2px;gap:clamp(4px,1.5vw,8px)}
+.premrow .salecard.big .mini{width:min(104px,30vw);height:calc(min(104px,30vw) * 1.4)}
+.premrow .salecard.big .mini .mr{font-size:clamp(18px,6vw,34px)}
+.premrow .salecard.big .mini .ms{font-size:clamp(22px,7vw,40px)}
+.premrow .premcol .nm{font-size:clamp(11px,3.4vw,14px);line-height:1.2}
+.premrow .premcol .ds{font-size:clamp(9.5px,2.9vw,12px);max-width:100%;line-height:1.3}
+.premrow .premcol .btn{width:100%;font-size:clamp(10.5px,3vw,13px);padding:clamp(5px,1.6vw,8px) 4px;white-space:nowrap}
+/* Joker Insurance chip */
+.ins{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.2px}
+.ins.ready{background:#e8c35a;color:#222;box-shadow:0 0 8px #e8c35a88}
+.ins.spent{background:#2a2a2a;color:#9a9a9a;text-decoration:line-through;border:1px dashed #6a6a6a}
+/* Seed box in the shop */
+.seedin{flex:1 1 160px;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid #2c7a4d;background:#0b3d25;color:#f5f1e6;font-family:ui-monospace,Menlo,monospace;font-size:14px;margin-right:8px}
+
+
+/* Premium skins in the hand and the deck: each effect has its own look; Gilded keeps the ivory gilt */
+.card.premium.fx-credit,.mini.premium.fx-credit{background:#1f1f1f;border:2px solid #e8e8e8;box-shadow:0 0 8px #e8e8e8aa,0 3px 0 #0005;animation:creditglow 4s ease-in-out infinite}
+.card.premium.fx-credit::before,.mini.premium.fx-credit::before{background:none}
+.card.premium.fx-credit::after,.mini.premium.fx-credit::after{content:none}
+.card.premium.fx-credit .rk,.card.premium.fx-credit .big,.mini.premium.fx-credit .mr,.mini.premium.fx-credit .ms{color:#e8e8e8}
+.card.premium.fx-credit.suit-0 .rk,.card.premium.fx-credit.suit-0 .big,.mini.premium.fx-credit.suit-0 .mr,.mini.premium.fx-credit.suit-0 .ms{color:#111;text-shadow:0.5px 0 0 #8c8c8c,-0.5px 0 0 #8c8c8c,0 0.5px 0 #8c8c8c,0 -0.5px 0 #8c8c8c}
+.card.premium.fx-credit.suit-1 .rk,.card.premium.fx-credit.suit-1 .big,.mini.premium.fx-credit.suit-1 .mr,.mini.premium.fx-credit.suit-1 .ms{color:#d9403f}
+.card.premium.fx-credit.suit-2 .rk,.card.premium.fx-credit.suit-2 .big,.mini.premium.fx-credit.suit-2 .mr,.mini.premium.fx-credit.suit-2 .ms{color:#e08a00}
+.card.premium.fx-credit.suit-3 .rk,.card.premium.fx-credit.suit-3 .big,.mini.premium.fx-credit.suit-3 .mr,.mini.premium.fx-credit.suit-3 .ms{color:#1e6b2e}
+.card.premium.fx-synergy,.mini.premium.fx-synergy{background:radial-gradient(ellipse at 50% 0%,#ffffff 0%,#dcebfc 45%,#9cc2ec 100%);border:2px solid #7fa6d8;box-shadow:inset 0 0 0 3px #ffffff99,0 3px 0 #0005}
+.card.premium.fx-synergy::after,.mini.premium.fx-synergy::after{content:none}
+.card.premium.fx-synergy::before,.mini.premium.fx-synergy::before{background:radial-gradient(circle at 25% 30%,#d9b45a 0 1.5px,transparent 2.5px),radial-gradient(circle at 72% 62%,#d9b45a 0 1.5px,transparent 2.5px),radial-gradient(circle at 60% 18%,#d9b45a 0 1px,transparent 2px),radial-gradient(circle at 40% 80%,#d9b45a 0 1px,transparent 2px);animation:motes 4s ease-in-out infinite}
+.card.premium.fx-chain,.mini.premium.fx-chain{background:linear-gradient(135deg,#e4e8ee 0%,#9aa2ad 35%,#f7f9fb 50%,#8b939e 72%,#c3cad4 100%);border:0;box-shadow:inset 0 0 0 2px #b7bec8,0 3px 0 #0005}
+.card.premium.fx-chain::after,.mini.premium.fx-chain::after{content:none}
+.card.premium.fx-chain::before,.mini.premium.fx-chain::before{inset:-90px;background:repeating-linear-gradient(45deg,#ff8fd0 0px,#8fd6ff 30px,#fff08a 60px,#9bffb0 90px,#ff8fd0 120px);mix-blend-mode:overlay;opacity:.8;animation:chainholo 6s linear infinite}
+
+/* Premium card tooltip */
+#pktip{position:fixed;z-index:200;pointer-events:none;opacity:0;transition:opacity .15s;background:#082a1a;color:#f5f1e6;border:1px solid #d9b45a;border-radius:8px;padding:8px 10px;font-size:clamp(12px,3.4vw,14px);line-height:1.35;box-shadow:0 6px 18px #000a;max-width:240px}
+#pktip.on{opacity:1}
+
+/* Keep Premium card effects inside their card (the holo layer is larger than the card) */
+.card.premium,.mini.premium{position:relative;overflow:hidden;isolation:isolate;contain:paint}
+.premcol .salecard,.premcol .salecard.big{overflow:hidden;position:relative}
+.card.premium.fx-chain::before,.mini.premium.fx-chain::before{z-index:1}
+
+.seedprompt{padding:4px 2px}
+.seedprompt h3{margin:0 0 6px}
+.seedprompt .seedin{width:100%;box-sizing:border-box;margin:8px 0 12px}
+.seedprompt .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<div class="head"><div><h1>Pokeroo</h1><div class="muted">Solo poker survival.</div></div><div class="hdrbtns"><button id="soundBtn" class="btn ghost iconbtn" onclick="toggleSound()"></button><div class="menu"><button class="btn ghost" onclick="toggleMenu()">☰ Menu</button><div class="menuList" id="menuList"><button onclick="menuDo(openTutorial)">House Rules</button><button onclick="menuDo(openScores)">High Scores</button><button onclick="menuDo(restart)">New Round</button></div></div></div></div>
+<div class="head"><div><h1>Pokeroo</h1><div class="muted">Solo poker survival.</div></div><div class="hdrbtns"><button id="soundBtn" class="btn ghost iconbtn" onclick="toggleSound()"></button><div class="menu"><button class="btn ghost" onclick="toggleMenu()">☰ Menu</button><div class="menuList" id="menuList"><button onclick="menuDo(openTutorial)">House Rules</button><button onclick="menuDo(openScores)">High Scores</button><button onclick="menuDo(openNewRound)">New Round</button></div></div></div></div>
 <div id="tutorial"></div>
 <div class="wrap">
   <main class="panel" id="main"></main>
@@ -358,12 +434,13 @@ td{padding:5px 2px;border-bottom:1px solid var(--line)}
 // ---------- Constants ----------
 const STEP = 50;                       // round target = STEP x round
 const targetFor = r => 40 * r + 10; // 50, 90, 130, 170, ... linear
+const roundTarget = r => targetFor(r) - (S.creditPending || 0);   // Credit cards lower the next round's target
 const PVS = ' pts';
 const SAVE_KEY = 'solatro-run';
 
 const SUIT = ['♠','♥','♦','♣'];
 const LABEL = {11:'J',12:'Q',13:'K',14:'A'};
-const PTS = {HC: 10, PAIR: 12, TWO: 44, TRIP: 56, STRAIGHT: 80, FLUSH: 90, FULL: 94, QUAD: 120, SF: 160, ROYAL: 193, FIVE: 226};  // bits of surprise x 10; Five of a Kind extends the trend
+const PTS = {HC: 10, PAIR: 19, TWO: 34, TRIP: 58, STRAIGHT: 60, FLUSH: 83, FULL: 107, QUAD: 139, SF: 188, ROYAL: 233, FIVE: 250};  // bits of surprise x 10; Five of a Kind extends the trend
 const HAND = {[PTS.FIVE]:'Five of a Kind',[PTS.ROYAL]:'Royal Flush',[PTS.SF]:'Straight Flush',[PTS.QUAD]:'Four of a Kind',[PTS.FULL]:'Full House',[PTS.FLUSH]:'Flush',[PTS.STRAIGHT]:'Straight',[PTS.TRIP]:'Three of a Kind',[PTS.TWO]:'Two Pair',[PTS.PAIR]:'Pair',[PTS.HC]:'High Card'};
 const HAND_LIST = [PTS.FIVE,PTS.ROYAL,PTS.SF,PTS.QUAD,PTS.FULL,PTS.FLUSH,PTS.STRAIGHT,PTS.TRIP,PTS.TWO,PTS.PAIR,PTS.HC];
 const HAND_TIP = {
@@ -464,13 +541,13 @@ function fresh(){
     phase: 'play', msg: '', sort: 'rank', flash: null,
     lastResult: null, sound: true, cart: {}, scoreSaved: false, roundHands: 0,
     seed, rng: seed,
-    premium: [], sale: null, rerolled: false, saleSold: false,
+    premium: [], premFx: {}, offers: [], roundPlayed: [], creditNext: 0, creditPending: 0, seeded: false, newRunPrompt: false,
     spots: {suit: [0,1,2,3], rank: [0,1,2,3,4,5,6,7,8,9,10,11,12], hand: [0,1,2,3,4,5,6,7,8,9,10]},
     picks: {suit: [], rank: [], hand: []},
     stats: {bestHand: null, bestPlay: 0, handsPlayed: 0, bought: [], totalPts: 0}
   };
 }
-const PREMIUM_COST = 250;   // Premium Card price
+const PREMIUM_COST = 100;   // Gilded price
 const PREM_N = 10;
           // each scoring Premium card adds this many points
 let S = fresh();
@@ -516,10 +593,40 @@ function matchedCards(cs, pts){
 // Tries every subset of the selected cards (with the Joker optionally as a wildcard)
 // and keeps the one with the highest total: hand points plus the value of the matching cards.
 // Premium cards are kept for the rest of the run, so the flag is re-applied to the deck each round
-function applyPremium(){ ALL.forEach(c => { c.premium = S.premium.includes(c.id); }); }
-function pickSale(exclude = null){
-  const pool = ALL.filter(c => !S.premium.includes(c.id) && c.id !== exclude);
+function applyPremium(){ ALL.forEach(c => { c.premium = S.premium.includes(c.id); c.fx = c.premium ? (S.premFx || {})[c.id] || null : null; }); }
+// Parked: Credit, Synergy and Chain are kept in PREM_FX but not offered. Restore them here to bring them back.
+const OFFER_FX = ['gilded'];
+const PREM_FX = {
+  gilded:  {name: 'Gilded',  desc: 'Scores +10 each time it scores.'},
+  credit:  {name: 'Credit',  desc: 'Each time it scores, the next round\'s target drops by 20.'},
+  synergy: {name: 'Synergy', desc: 'Each time it scores, +2 to each other same-suit card in that hand.'},
+  chain:   {name: 'Chain',   desc: 'Each time it scores, +5 to each other same-rank card played this round, this hand included.'}
+};
+// Synergy and Chain bonuses for the cards that score in a hand
+function fxBonus(m){
+  let b = 0;
+  for (const s of m){
+    if (s.fx === 'synergy') b += 2 * m.filter(o => o !== s && !o.joker && o.suit === s.suit).length;
+    if (s.fx === 'chain') b += 5 * ((S.roundPlayed || []).filter(o => !o.joker && o.rank === s.rank).length + m.filter(o => o !== s && !o.joker && o.rank === s.rank).length);
+  }
+  return b;
+}
+// One card per offer; a card already holding a Premium effect, or already on offer, is never picked
+function pickOffer(exclude){
+  const pool = ALL.filter(c => !S.premium.includes(c.id) && !exclude.includes(c.id));
   return pool.length ? pool[Math.floor(rng() * pool.length)].id : null;
+}
+function genOffers(){
+  const picked = [];
+  return OFFER_FX.map(fx => { const id = pickOffer(picked.concat(S.premium)); picked.push(id); return {fx, id, rerolled: false}; });
+}
+function rerollOffer(fx){
+  const o = (S.offers || []).find(x => x.fx === fx);
+  if (!o || o.id === null || o.rerolled || S.cart['prem:' + fx] || S.bonus - cartCost() < REROLL_COST) return render();
+  S.bonus -= REROLL_COST;
+  o.rerolled = true;
+  o.id = pickOffer((S.offers || []).map(x => x.id).concat(S.premium));
+  render();
 }
 function bestPlay(sel, wild){
   const best = {total: 0, pts: 0, name: null, ids: new Set(), joker: false, size: 0, rep: null, chips: 0, mult: 1, last: 1};
@@ -534,8 +641,8 @@ function bestPlay(sel, wild){
         const cs = rep ? [...base, rep] : base;
         const pts = scoreCards(cs);
         const m = matchedCards(cs, pts);
-        const wildPrem = !!(S.banked && S.banked.premium);
-        const chips = m.reduce((a, c) => a + cardValue(c) + wheelBonus(c) + ((c.premium || (c === rep && wildPrem)) ? PREM_N : 0), 0);
+        const wildGild = !!(S.banked && S.banked.fx === 'gilded');
+        const chips = m.reduce((a, c) => a + cardValue(c) + wheelBonus(c) + ((c.fx === 'gilded' || (c === rep && wildGild)) ? PREM_N : 0), 0) + fxBonus(m);
         const hm = S.handWheel && pts === S.handWheel.pts ? S.handWheel.mult : 1;
         const last = S.roundHands === 0 && S.owned.includes('twice') && !S.used.includes('twice') ? 2 : 1;
         const dn = S.doubleOn && downKey() ? DOWN_MULT[downKey()] : 1;
@@ -659,13 +766,19 @@ function startRound(){
   S.rankWheel = null;
   S.handWheel = null;
   const starterBanked = has('starter') && !S.banked;
-  if (starterBanked) S.banked = ALL.find(c => c.joker);
+  if (starterBanked){
+    const jk = S.deck.find(c => c.joker) || ALL.find(c => c.joker);
+    S.deck = S.deck.filter(c => c.id !== jk.id);
+    S.banked = jk;
+  }
   applyPremium();
   S.deck = shuffle(ALL.filter(c => c !== S.banked));
   S.hand = [];
   S.discard = [];
   S.plays = has('hand') ? 4 : 3;
   S.roundHands = 0;
+  S.roundPlayed = [];
+  S.creditNext = 0;
   S.discards = has('discard') ? 4 : 3;
   S.limit = has('card') ? 9 : 8;
   S.score = 25 * count('pocket');
@@ -768,6 +881,14 @@ function playHand(){
   const prev = S.score;
   S.score += total;
   S.roundHands++;
+  S.creditNext = (S.creditNext || 0) + 20 * sel.filter(c => c.fx === 'credit' && play.ids.has(c.id)).length;
+  const fxb = fxBonus(sel.filter(c => play.ids.has(c.id)));
+  const crd = 20 * sel.filter(c => c.fx === 'credit' && play.ids.has(c.id)).length;
+  const fxParts = [];
+  if (fxb) fxParts.push(`Synergy & Chain +${fxb}`);
+  if (crd) fxParts.push(`Credit: next target -${crd}`);
+  if (fxParts.length) setFlash(fxParts.join(' · '), 'gold');
+  S.roundPlayed = (S.roundPlayed || []).concat(sel);
   S.stats.totalPts += total;
   S.plays--;
   S.stats.handsPlayed++;
@@ -805,15 +926,15 @@ function discardSel(){
 function endRound(){
   S.spots = fullSpots();
   S.picks = emptyPicks();
-  const target = targetFor(S.round);
+  const target = roundTarget(S.round);
   if (S.score >= target){
     S.survived = S.round;
     S.bonus = S.score - target;
     S.phase = 'shop';
     S.lastResult = 'cleared';
-    S.sale = pickSale();
-    S.rerolled = false;
-    S.saleSold = false;
+    S.offers = genOffers();
+    S.creditPending = S.creditNext || 0;
+    S.creditNext = 0;
     S.owned = S.owned.filter(k => k === 'pocket' || k === 'double' || k === 'triple' || k === 'quad'); // other bonuses reset each shop
     SFX.win();
     buzz([80, 60, 80]);
@@ -859,6 +980,39 @@ function restart(){
   render();
 }
 
+function playSeedValue(seed){
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  const snd = S.sound;
+  S = fresh();
+  S.sound = snd;
+  S.seed = seed;
+  S.rng = seed;
+  S.seeded = true;
+  startRound();
+  render();
+}
+function playSeed(){
+  const el = document.getElementById('seedin');
+  const v = ((el && el.value) || '').trim().toLowerCase().replace(/^0x/, '');
+  if (!/^[0-9a-f]{1,8}$/.test(v)){ if (el) el.placeholder = 'Use 1 to 8 hex digits'; return; }
+  playSeedValue(parseInt(v, 16) >>> 0);
+}
+function openNewRound(){ S.newRunPrompt = true; render(); }
+function cancelNewRound(){ S.newRunPrompt = false; render(); }
+function startFromPrompt(){
+  const el = document.getElementById('roundseed');
+  const v = ((el && el.value) || '').trim().toLowerCase().replace(/^0x/, '');
+  if (/^[0-9a-f]{1,8}$/.test(v)){ playSeedValue(parseInt(v, 16) >>> 0); return; }
+  restart();
+}
+function newRunPromptHTML(){
+  return `<div class="seedprompt">
+    <h3>New round</h3>
+    <p class="muted">Optional: enter a seed to replay a run. Seeded runs don't qualify for the high score table.</p>
+    <input id="roundseed" class="seedin" maxlength="10" placeholder="Seed (hex), or leave blank" autocomplete="off">
+    <div class="row"><button class="btn ghost" onclick="cancelNewRound()">Back</button><button class="btn" onclick="startFromPrompt()">Start</button></div>
+  </div>`;
+}
 function toggleSound(){ S.sound = !S.sound; render(); }
 function setSort(m){ S.sort = m; render(); }
 function openPile(w){ S.pileView = w; render(); }
@@ -909,8 +1063,9 @@ function loadRun(){
 }
 
 // ---------- Markup helpers ----------
+function fxTag(c){ return ''; }   // effect labels removed; the skin shows the effect
 function miniHTML(c, dim){
-  return `<div class="mini suit-${c.suit}${c.premium ? ' premium' : ''}${dim ? ' dim' : ''}"><div class="mr">${LABEL[c.rank] || c.rank}</div><div class="ms">${SUIT[c.suit]}</div></div>`;
+  return `<div class="mini suit-${c.suit}${c.premium ? ' premium' : ''}${c.fx ? ' fx-' + c.fx : ''}${dim ? ' dim' : ''}"${c.fx ? ` data-pt="${PREM_FX[c.fx].name}: ${PREM_FX[c.fx].desc}"` : ''}><div class="mr">${LABEL[c.rank] || c.rank}</div><div class="ms">${SUIT[c.suit]}</div>${fxTag(c)}</div>`;
 }
 
 function miniJokerSmallHTML(dim){
@@ -927,9 +1082,10 @@ function miniJokerHTML(dim){
 function cardHTML(c){
   const sel = S.selected.includes(c.id);
   const sc = PLAY && PLAY.ids.has(c.id);
-  return `<button class="card suit-${c.suit} ${c.premium ? 'premium' : ''} ${sel ? 'sel' : ''} ${sc ? 'scoring' : ''}" onclick="toggleCard(${c.id})">
+  return `<button class="card suit-${c.suit} ${c.premium ? 'premium' : ''} ${c.fx ? 'fx-' + c.fx : ''} ${sel ? 'sel' : ''} ${sc ? 'scoring' : ''}" ${c.fx ? `data-pt="${PREM_FX[c.fx].name}: ${PREM_FX[c.fx].desc}"` : ''} onclick="toggleCard(${c.id})">
     <div class="rk">${LABEL[c.rank] || c.rank}</div>
     <div class="big">${SUIT[c.suit]}</div>
+    ${fxTag(c)}
   </button>`;
 }
 
@@ -989,6 +1145,10 @@ function playHTML(target){
   }
 
   if (S.owned.includes('mulligan') && !S.used.includes('mulligan')) dbl += `<button class="tokbtn tok-mull" onclick="mulligan()" ${S.phase !== 'play' ? 'disabled' : ''}>Mulligan</button>`;
+  if (S.owned.includes('insurance')){
+    const spent = S.used.includes('insurance');
+    dbl += `<span class="ins ${spent ? 'spent' : 'ready'}">Joker Insurance: ${spent ? 'used this round' : 'ready'}</span>`;
+  }
   const piles = `<div class="piles"><button class="pile" onclick="openPile('deck')">Deck <b>${S.deck.length}</b></button><button class="pile" onclick="openPile('discard')">Discard <b>${S.discard.length}</b></button></div>`;
 
   // Mobile-style preview: selected cards (dimmed if not scoring) and the hand they make
@@ -1053,14 +1213,15 @@ function cartLineCost(it){
   for (let j = 0; j < q; j++) sum += escPrice(it.key, own + j);
   return sum;
 }
-function cartCost(){ return ITEMS.reduce((a, it) => a + cartLineCost(it), 0) + removalCost() + (S.cart.premium && S.sale !== null ? PREMIUM_COST : 0); }
+function cartCost(){ return ITEMS.reduce((a, it) => a + cartLineCost(it), 0) + removalCost() + Object.keys(S.cart).filter(k => k.startsWith('prem:')).length * PREMIUM_COST; }
 function cartAdj(k, d){
-  if (k === 'premium'){
+  if (k.startsWith('prem:')){
+    const o = (S.offers || []).find(x => 'prem:' + x.fx === k);
     if (d > 0){
-      if (S.sale === null || cartCost() + PREMIUM_COST > S.bonus) return render();
-      S.cart.premium = 1;
+      if (!o || o.id === null || cartCost() + PREMIUM_COST > S.bonus) return render();
+      S.cart[k] = 1;
     } else {
-      delete S.cart.premium;
+      delete S.cart[k];
     }
     return render();
   }
@@ -1089,13 +1250,18 @@ function cartAdj(k, d){
 function cartClear(){ S.cart = {}; S.picks = emptyPicks(); render(); }
 function buyCart(){
   S.bonus -= removalCost();
-  if (S.cart.premium && S.sale !== null){
-    S.bonus -= PREMIUM_COST;
-    S.premium.push(S.sale);
-    S.saleSold = true;
-    buzz([60, 40, 60]);
-    S.sale = null;
+  S.premFx = S.premFx || {};
+  for (const o of (S.offers || [])){
+    if (S.cart['prem:' + o.fx] && o.id !== null){
+      S.bonus -= PREMIUM_COST;
+      S.premium.push(o.id);
+      S.premFx[o.id] = o.fx;
+      o.id = null;
+      buzz([60, 40, 60]);
+    }
   }
+  applyPremium();
+  for (const k of Object.keys(S.cart)) if (k.startsWith('prem:')) delete S.cart[k];
   for (const it of ITEMS){
     const q = cartQty(it.key);
     for (let j = 0; j < q; j++){
@@ -1211,45 +1377,42 @@ function miniPremiumHTML(c){
   if (c.joker) return `<div class="mini premium jokercard"><div class="mr">${jokerLabel(c)}</div><div class="ms"><svg viewBox="0 0 64 64" width="24" height="24"><path d="M12 44 L6 22 L20 32 L32 10 L44 32 L58 22 L52 44 Z" fill="#6a2bb0"/><rect x="12" y="44" width="40" height="8" rx="3" fill="#f2b84b"/><circle cx="6" cy="22" r="4" fill="#f2b84b"/><circle cx="32" cy="10" r="4" fill="#f2b84b"/><circle cx="58" cy="22" r="4" fill="#f2b84b"/></svg></div></div>`;
   return `<div class="mini premium suit-${c.suit}"><div class="mr">${LABEL[c.rank] || c.rank}</div><div class="ms">${SUIT[c.suit]}</div></div>`;
 }
-const REROLL_COST = 500;
-function rerollSale(){
-  if (S.sale === null || S.rerolled || S.cart.premium || S.bonus - cartCost() < REROLL_COST) return render();
-  S.bonus -= REROLL_COST;
-  S.rerolled = true;
-  S.sale = pickSale(S.sale);
-  delete S.cart.premium;
-  render();
-}
+const REROLL_COST = 200;
 function premiumSectionHTML(){
-  if (S.sale === null) return S.saleSold ? '<p class="muted">Premium card purchased this shop.</p>' : '<p class="muted">No Premium card this shop.</p>';
-  const c = ALL[S.sale];
-  const inCart = !!S.cart.premium;
-  const ctl = inCart
-    ? `<button class="btn ghost" onclick="cartAdj('premium',-1)">In cart ✓</button>`
-    : `<button class="btn" ${cartCost() + PREMIUM_COST > S.bonus ? 'disabled' : ''} onclick="cartAdj('premium',1)">Buy ${PREMIUM_COST}${PVS}</button>`;
-  const reroll = `<button class="btn ghost" ${S.rerolled || S.cart.premium || S.bonus - cartCost() < REROLL_COST ? 'disabled' : ''} onclick="rerollSale()">Reroll ${REROLL_COST}${PVS}${S.rerolled ? ' · used' : ''}</button>`;
-  return `<div class="premcol">
-    <div class="salecard big">${miniPremiumHTML(c)}</div>
-    ${reroll}
-    <div class="nm">Premium ${cardName(S.sale)}</div>
-    <div class="ds">Scores +${PREM_N}${PVS} each time it plays. Kept for the rest of the run. One per shop.</div>
-    ${ctl}
-  </div>`;
+  const offers = S.offers || [];
+  if (!offers.length) return '<p class="muted">No Premium cards this shop.</p>';
+  return '<div class="premrow">' + offers.map(o => {
+    const meta = PREM_FX[o.fx];
+    if (o.id === null) return `<div class="premcol"><div class="nm">${meta.name}</div><p class="muted">Bought this shop.</p></div>`;
+    const c = ALL[o.id];
+    const inCart = !!S.cart['prem:' + o.fx];
+    const ctl = inCart
+      ? `<button class="btn ghost" onclick="cartAdj('prem:${o.fx}',-1)">In cart ✓</button>`
+      : `<button class="btn" ${cartCost() + PREMIUM_COST > S.bonus ? 'disabled' : ''} onclick="cartAdj('prem:${o.fx}',1)">Buy ${PREMIUM_COST}${PVS}</button>`;
+    const reroll = `<button class="btn ghost" ${o.rerolled || inCart || S.bonus - cartCost() < REROLL_COST ? 'disabled' : ''} onclick="rerollOffer('${o.fx}')">Reroll ${REROLL_COST}${PVS}${o.rerolled ? ' · used' : ''}</button>`;
+    return `<div class="premcol fx-${o.fx}">
+      <div class="salecard big">${miniPremiumHTML(c)}</div>
+      ${reroll}
+      <div class="nm">${meta.name}: ${cardName(o.id)}</div>
+      <div class="ds">${meta.desc}</div>
+      ${ctl}
+    </div>`;
+  }).join('') + '</div>';
 }
 function shopHTML(){
   const total = cartCost();
   const left = S.bonus - total;
   const removals = ['suit','rank','hand'].filter(r => S.picks[r].length);
-  const cartCount = ITEMS.filter(i => cartQty(i.key) > 0).length + removals.length + (S.cart.premium ? 1 : 0);
+  const cartCount = ITEMS.filter(i => cartQty(i.key) > 0).length + removals.length + Object.keys(S.cart).filter(k => k.startsWith('prem:')).length;
   const tabs = GROUPS.map(g => {
     const n = ITEMS.filter(i => BADGE[i.key] === g.key && (!DOWN_KEYS.includes(i.key) || i.key === downRow())).length;
     return `<button class="tab ${SHOP_TAB === g.key ? 'on' : ''}" onclick="setTab('${g.key}')">${TAB_LABEL[g.key]} <span class="tabn">${n}</span></button>`;
-  }).join('') + `<button class="tab ${SHOP_TAB === 'premium' ? 'on' : ''}" onclick="setTab('premium')">Premium Card <span class="tabn">${S.sale !== null ? 1 : 0}</span></button>`;
+  }).join('') + `<button class="tab ${SHOP_TAB === 'premium' ? 'on' : ''}" onclick="setTab('premium')">Premium Cards <span class="tabn">${(S.offers || []).filter(o => o.id !== null).length}</span></button>`;
   const items = ITEMS.filter(i => BADGE[i.key] === SHOP_TAB && (!DOWN_KEYS.includes(i.key) || i.key === downRow()));
   const list = SHOP_TAB === 'premium' ? premiumSectionHTML() : (items.map(shopRow).join('') || '<p class="muted">Nothing here right now.</p>');
   const lines = ITEMS.filter(i => cartQty(i.key) > 0)
     .map(i => `<div class="cline"><span>${i.name}${ESC[i.key] ? ` ×${cartQty(i.key)}` : ''}</span><span>${cartLineCost(i)}${PVS}</span></div>`)
-    .concat(S.cart.premium && S.sale !== null ? [`<div class="cline"><span>Premium: ${cardName(S.sale)}</span><span>${PREMIUM_COST}${PVS}</span></div>`] : [])
+    .concat((S.offers || []).filter(o => S.cart['prem:' + o.fx]).map(o => `<div class="cline"><span>${PREM_FX[o.fx].name}: ${cardName(o.id)}</span><span>${PREMIUM_COST}${PVS}</span></div>`))
     .concat(removals.map(r => {
       const n = S.picks[r].length;
       return `<div class="cline"><span>Remove ${n} ${r} spot${n > 1 ? 's' : ''}</span><span>${SPOT_COST[r].slice(0, n).reduce((a, b) => a + b, 0)}${PVS}</span></div>`;
@@ -1308,7 +1471,9 @@ function overHTML(){
     ${SAVE_NOTE ? `<p class="muted">${SAVE_NOTE}</p>` : ''}
     <h3>High Scores</h3>
     ${scoresTable()}
-    <div class="row"><button class="btn" onclick="restart()">Play again</button></div>`;
+    <div class="row"><button class="btn" onclick="restart()">Play again</button></div>
+    <div class="row seedrow"><input id="seedin" maxlength="10" placeholder="Enter a seed (hex)" autocomplete="off"><button class="btn ghost" onclick="playSeed()">Play seed</button></div>
+    <p class="seedwarn-line">Seeded runs don't qualify for the high score table.</p>`;
 }
 
 function pileHTML(){
@@ -1566,13 +1731,14 @@ function closeWheel(){
 function render(){
   const keepIn = document.getElementById('initials');
   const keepVal = keepIn ? keepIn.value : null;
-  const target = targetFor(S.round);
+  const target = roundTarget(S.round);
   PLAY = S.phase === 'play' ? currentPlay() : null;
-  document.getElementById('main').innerHTML = playHTML(target);
+  document.getElementById('main').innerHTML = (S.seeded ? '<div class="seedwarn">Seeded run: high scores are off for this run.</div>' : '') + playHTML(target);
   document.getElementById('sheet').innerHTML = sheetHTML();
 
   let modal = '';
-  if (S.phase === 'shop') modal = shopHTML();
+  if (S.newRunPrompt) modal = newRunPromptHTML();
+  else if (S.phase === 'shop') modal = shopHTML();
   else if (S.phase === 'over') modal = overHTML();
   else if (SHOW_SCORES) modal = scoresModalHTML();
   else if (S.pileView) modal = pileHTML();
@@ -1659,7 +1825,7 @@ function beatsScore(list, round, pts){
   return round > last.round || (round === last.round && pts > last.pts);
 }
 function needsEntry(){
-  return S.phase === 'over' && !S.scoreSaved && S.stats.totalPts > 0;
+  return S.phase === 'over' && !S.scoreSaved && !S.seeded && S.stats.totalPts > 0;
 }
 function hsInput(el){
   el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
@@ -1667,6 +1833,7 @@ function hsInput(el){
   if (b) b.disabled = el.value.length < 3;
 }
 async function saveScore(){
+  if (S.seeded) return;
   const inp = document.getElementById('initials');
   const name = (inp ? inp.value : '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
   if (name.length < 3 || S.scoreSaved) return;
@@ -1741,7 +1908,7 @@ const TUT_STEPS = [
    stage: '<div class="tut-shop"><div class="tut-bonus">+40 pts</div><div class="tut-item">Pocket Change · 50 pts</div></div>'},
   {title: 'Multipliers', text: 'Double, Triple and Quad Down multiply one hand. Run It Twice doubles your first hand of each round. These stack.',
    stage: '<div class="tut-counters"><div class="counter tut-glow"><div class="num">×2</div><div class="lbl">First hand</div></div><div class="counter disc tut-glow2"><div class="num">×4</div><div class="lbl">Quad Down</div></div></div>'},
-  {title: 'Premium Card', text: 'Each shop offers one random card as Premium. Buy it for 250 pts and it stays Premium for the rest of the run. Each Premium card that scores adds 10 pts. You can reroll the offer once per shop for 500 pts.',
+  {title: 'Premium Cards', text: 'Each shop offers a Gilded card. Buy it for 100 pts and it scores +10 each time it scores. A card can hold only one Premium effect.',
    stage: '<div class="tut-row"><div class="mini premium suit-0"><div class="mr">A</div><div class="ms">♠</div></div></div>'}
 ];
 
@@ -1786,6 +1953,31 @@ if (!loadRun()){
 render();
 refreshScores();
 if (!tutSeen()) openTutorial();
+
+(function(){
+  let tip = null, timer = null;
+  function box(){ if (!tip){ tip = document.createElement('div'); tip.id = 'pktip'; document.body.appendChild(tip); } return tip; }
+  function show(el){
+    const t = el.getAttribute('data-pt'); if (!t) return;
+    const b = box(); b.textContent = t; b.classList.add('on');
+    const w = Math.min(240, innerWidth - 16); b.style.width = w + 'px';
+    const r = el.getBoundingClientRect();
+    const x = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8));
+    let y = r.top - b.offsetHeight - 8; if (y < 8) y = r.bottom + 8;
+    b.style.left = x + 'px'; b.style.top = y + 'px';
+    clearTimeout(timer); timer = setTimeout(hide, 2800);
+  }
+  function hide(){ if (tip) tip.classList.remove('on'); }
+  function init(){
+    document.addEventListener('mouseover', e => { const el = e.target.closest && e.target.closest('[data-pt]'); if (el) show(el); });
+    document.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('[data-pt]')) hide(); });
+    document.addEventListener('pointerdown', e => {
+      const el = e.target.closest && e.target.closest('[data-pt]');
+      if (el && e.pointerType !== 'mouse') show(el); else if (!el) hide();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
 </script>
 </body>
 </html>
