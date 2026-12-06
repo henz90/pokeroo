@@ -420,6 +420,20 @@ td{padding:5px 2px;border-bottom:1px solid var(--line)}
 .seedprompt h3{margin:0 0 6px}
 .seedprompt .seedin{width:100%;box-sizing:border-box;margin:8px 0 12px}
 .seedprompt .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+/* Phones: keep Hands and Discards on screen while the hand, actions and status scroll above them */
+@media (max-width:760px){
+  .counters{position:sticky;bottom:0;z-index:20;margin:8px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,rgba(14,77,46,0) 0,#0e4d2e 22px,#0e4d2e 100%);gap:10px}
+  .counter{padding:8px 4px;border-radius:12px;max-width:none}
+  .counter .num{font-size:clamp(28px,8vw,40px)}
+  .counter .lbl{font-size:13px;margin-top:2px}
+  .counter .hint{display:none}
+}
+
+/* Owned Badges grouped by category */
+.bgroup{margin:0 0 8px}
+.bgroup-h{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#e8c35a;margin:0 0 4px}
+.bgroup-b{display:flex;flex-wrap:wrap;gap:6px}
 </style>
 </head>
 <body>
@@ -1101,15 +1115,18 @@ function jokerHTML(){
 
 function tokensHTML(){
   if (!S.owned.length) return '<span class="muted">None</span>';
-  const typeRank = {multi: 0, tools: 1};
   const order = Object.keys(ICON);
-  const sorted = [...new Set(S.owned)].sort((a, b) =>
-    typeRank[BADGE[a]] - typeRank[BADGE[b]] || order.indexOf(a) - order.indexOf(b));
-  return sorted.map(k => {
-    const it = ITEMS.find(i => i.key === k);
-    if (!it) return '';
-    const n = S.owned.filter(x => x === k).length;
-    return `<div><span class="tok" data-tip="${it.tip}">${ICON[k] || ''} ${it.name}${n > 1 ? ` ×${n}` : ''}</span> <span class="btag bt-${BADGE[k]}">${BADGE_LABEL[BADGE[k]]}</span></div>`;
+  const uniq = [...new Set(S.owned)];
+  return GROUPS.map(g => {
+    const keys = uniq.filter(k => BADGE[k] === g.key).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    if (!keys.length) return '';
+    const items = keys.map(k => {
+      const it = ITEMS.find(i => i.key === k);
+      if (!it) return '';
+      const n = S.owned.filter(x => x === k).length;
+      return `<span class="tok" data-tip="${it.tip}">${ICON[k] || ''} ${it.name}${n > 1 ? ` ×${n}` : ''}</span>`;
+    }).join(' ');
+    return `<div class="bgroup"><div class="bgroup-h">${g.label}</div><div class="bgroup-b">${items}</div></div>`;
   }).join('');
 }
 
